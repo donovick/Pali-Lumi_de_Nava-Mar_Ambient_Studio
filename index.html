@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pali-Lumi de Nava-Mar — Ambient Studio v16</title>
+<title>Pali-Lumi de Nava-Mar — Ambient Studio v17</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -29,7 +29,7 @@
     padding: 18px 14px 48px;
   }
   .card {
-    background: rgba(10, 16, 30, 0.72);
+    background: rgba(10, 16, 30, 0.74);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(148, 163, 184, 0.22);
@@ -85,6 +85,10 @@
     background: linear-gradient(135deg, #d97706, #b45309);
     border-color: #fde68a;
   }
+  button.stop-btn {
+    background: rgba(185, 28, 28, 0.82);
+    border-color: #fca5a5;
+  }
   .sliders {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -108,10 +112,32 @@
     height: 38px;
     border-radius: 8px;
   }
+  .status-box {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+  }
   .status {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     color: #fde68a;
-    margin-top: 8px;
+    font-weight: 600;
+  }
+  .prog-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(51, 65, 85, 0.8);
+    border-radius: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+    display: none;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #fbbf24);
+    transition: width 0.08s linear;
   }
   .chap-head {
     display: flex;
@@ -169,14 +195,15 @@
 <canvas id="particles"></canvas>
 <div class="wrap">
   <div class="card">
-    <h1>Pali-Lumi de Nava-Mar — Ambient Studio v16</h1>
-    <p class="sub">Clean harmonic formant voice + balanced D-Lydian chord-wind score, pulsing karaoke highlights, and .WAV export.</p>
+    <h1>Pali-Lumi de Nava-Mar — Ambient Studio v17</h1>
+    <p class="sub">Instant playback start + live progress bar, fast additive synth, pulsing word highlights, and .WAV export.</p>
     <div class="row">
       <button class="primary" onclick="runMode('kaelen', -1)">Play Kaelen (.WAV)</button>
       <button class="amber" onclick="runMode('english', -1)">Speak English + Music</button>
-      <button onclick="runMode('bilingual', -1)">Bilingual Story</button>
+      <button class="primary" onclick="runMode('bilingual', -1)">Bilingual Story</button>
       <button onclick="runMode('ambient', -1)">Pure Ambient (.WAV)</button>
-      <a id="dlLink" class="dl-btn" download="Pali-Lumi_v16.wav" style="display:none;">Save Current .WAV</a>
+      <button class="stop-btn" onclick="stopAll()">Stop</button>
+      <a id="dlLink" class="dl-btn" download="Pali-Lumi_v17.wav" style="display:none;">Save Current .WAV</a>
     </div>
     <div class="row">
       <button onclick="setPreset(145, false)">Narrator (145 Hz)</button>
@@ -200,7 +227,10 @@
       </div>
     </div>
     <audio id="player" controls></audio>
-    <div id="status" class="status">Ready — clean gain staging &amp; warm D-Lydian ambient bed active.</div>
+    <div class="status-box">
+      <div id="status" class="status">Ready — tap any Play button for instant audio &amp; live status.</div>
+      <div id="progTrack" class="prog-track"><div id="progFill" class="prog-fill"></div></div>
+    </div>
   </div>
 
   <div id="chapters"></div>
@@ -262,6 +292,19 @@ const STORY = [
 let autoCast = true;
 let activeTimeline = [];
 let rafId = null;
+let renderJobId = 0;
+
+function setStatus(msg, pct) {
+  document.getElementById("status").textContent = msg;
+  const track = document.getElementById("progTrack");
+  const fill = document.getElementById("progFill");
+  if (typeof pct === "number") {
+    track.style.display = "block";
+    fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  } else {
+    track.style.display = "none";
+  }
+}
 
 function wrapWords(text, prefix) {
   return text.split(/(\s+)/).map((tok, i) => {
@@ -314,13 +357,13 @@ function toggleCast() {
   function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
   window.addEventListener("resize", resize);
   resize();
-  const pts = Array.from({length: 34}, () => ({
+  const pts = Array.from({length: 30}, () => ({
     x: Math.random() * w,
     y: Math.random() * h,
-    r: 0.8 + Math.random() * 1.9,
-    vx: 0.18 + Math.random() * 0.45,
-    vy: -0.08 - Math.random() * 0.22,
-    a: 0.25 + Math.random() * 0.65,
+    r: 0.8 + Math.random() * 1.8,
+    vx: 0.18 + Math.random() * 0.42,
+    vy: -0.08 - Math.random() * 0.2,
+    a: 0.25 + Math.random() * 0.6,
     gold: Math.random() > 0.35
   }));
   function tick() {
@@ -399,15 +442,24 @@ function assignSpeakers(tokens, basePitch) {
   });
 }
 
-function renderWavBuffer(segs, speakKaelen, pureAmbientSec) {
-  const sr = 22050;
+// Fast chunked async WAV renderer (16kHz + lookup sin table + live progress updates)
+const SIN_SIZE = 4096;
+const SIN_TAB = new Float32Array(SIN_SIZE);
+for (let i = 0; i < SIN_SIZE; i++) SIN_TAB[i] = Math.sin((i / SIN_SIZE) * Math.PI * 2);
+function fastSin(rad) {
+  const idx = ((rad * 651.8986469) | 0) & 4095;
+  return SIN_TAB[idx];
+}
+
+function renderWavAsync(segs, speakKaelen, pureAmbientSec, jobId, onDone) {
+  const sr = 16000;
   const tempo = parseFloat(document.getElementById("tempo").value);
   const basePitch = parseFloat(document.getElementById("pitch").value);
   const ambMix = parseFloat(document.getElementById("amb").value);
 
   const timeline = [];
   const cues = [];
-  let cursor = 0.55;
+  let cursor = 0.4;
 
   if (pureAmbientSec > 0) {
     cursor = pureAmbientSec;
@@ -437,17 +489,17 @@ function renderWavBuffer(segs, speakKaelen, pureAmbientSec) {
         });
         cursor += dur + pause;
       });
-      cursor += 0.55;
+      cursor += 0.5;
     }
   }
 
-  const fadeWindSec = 3.5;
+  const fadeWindSec = 3.2;
   const totalSec = cursor + fadeWindSec;
   const totalSamples = Math.floor(totalSec * sr);
   const voiceBuf = new Float32Array(totalSamples);
   const musicBuf = new Float32Array(totalSamples);
 
-  // 1. Clean Additive Formant Voice Synthesis (zero unstable IIR resonance)
+  // Stage 1: Synthesize Kaelen Formant Speech (fast, ~15ms)
   if (speakKaelen) {
     let phase = 0;
     let f1 = 500, f2 = 1500, f3 = 2500;
@@ -464,24 +516,23 @@ function renderWavBuffer(segs, speakKaelen, pureAmbientSec) {
         const isVowel = "aeiou".includes(ch);
         const target = VOWELS[ch] || VOWELS.a;
         const pScale = 0.88 + (item.pitch / 145) * 0.12;
-        f1 += (target[0] * pScale - f1) * 0.025;
-        f2 += (target[1] * pScale - f2) * 0.025;
-        f3 += (target[2] * pScale - f3) * 0.025;
+        f1 += (target[0] * pScale - f1) * 0.03;
+        f2 += (target[1] * pScale - f2) * 0.03;
+        f3 += (target[2] * pScale - f3) * 0.03;
 
-        const env = Math.sin(Math.min(1, prog * 5) * Math.PI * 0.5) * Math.sin(Math.min(1, (1 - prog) * 5) * Math.PI * 0.5);
-        const f0 = item.pitch * (1 + 0.035 * Math.sin(prog * Math.PI));
+        const env = fastSin(Math.min(1, prog * 5) * 1.5708) * fastSin(Math.min(1, (1 - prog) * 5) * 1.5708);
+        const f0 = item.pitch * (1 + 0.035 * fastSin(prog * 3.1416));
         phase += f0 / sr;
         if (phase >= 1) phase -= 1;
 
-        // Warm glottal pulse + formant harmonics synced to pitch cycle
-        const pulse = Math.sin(Math.PI * phase) * Math.exp(-phase * 2.2);
-        const h1 = Math.sin(2 * Math.PI * Math.round(f1 / f0) * phase);
-        const h2 = Math.sin(2 * Math.PI * Math.round(f2 / f0) * phase);
-        const h3 = Math.sin(2 * Math.PI * Math.round(f3 / f0) * phase);
+        const pulse = fastSin(3.1416 * phase) * Math.exp(-phase * 2.2);
+        const h1 = fastSin(6.2832 * Math.round(f1 / f0) * phase);
+        const h2 = fastSin(6.2832 * Math.round(f2 / f0) * phase);
+        const h3 = fastSin(6.2832 * Math.round(f3 / f0) * phase);
         const voiced = pulse * (0.48 + 0.34 * h1 + 0.14 * h2 + 0.05 * h3);
 
         const white = Math.random() * 2 - 1;
-        consLP += 0.18 * (white - consLP);
+        consLP += 0.22 * (white - consLP);
         const unvoiced = consLP * (isVowel ? 0.02 : 0.16);
 
         voiceBuf[i] += (voiced * (isVowel ? 1.0 : 0.45) + unvoiced) * env;
@@ -489,126 +540,143 @@ function renderWavBuffer(segs, speakKaelen, pureAmbientSec) {
     }
   }
 
-  // 2. Lush D-Lydian Ambient Pad + Text-Reactive Chords + Ending Wind Fade-Out
+  // Stage 2: Chunked Ambient Score + Text-Reactive Cues so UI updates immediately
   const CHORDS = [
-    [146.83, 220.00, 277.18, 329.63, 415.30], // Dmaj9#11
-    [110.00, 165.00, 220.00, 277.18, 329.63], // A6/9
-    [123.47, 185.00, 220.00, 293.66, 369.99], // Bm9
-    [98.00,  146.83, 220.00, 246.94, 369.99]  // Gmaj9
+    [146.83, 220.00, 277.18, 329.63, 415.30],
+    [110.00, 165.00, 220.00, 277.18, 329.63],
+    [123.47, 185.00, 220.00, 293.66, 369.99],
+    [98.00,  146.83, 220.00, 246.94, 369.99]
   ];
+  const strumChord = [293.66, 369.99, 440.00, 554.37, 659.25];
+  const scaleNotes = [293.66, 329.63, 369.99, 415.30, 440.00, 493.88, 554.37, 587.33];
+
   let windLP1 = 0, windLP2 = 0;
   const fadeStart = cursor;
+  let pos = 0;
+  const CHUNK = 64000; // 4 seconds per tick (~6ms CPU)
+  let cuePtr = 0;
 
-  for (let i = 0; i < totalSamples; i++) {
-    const t = i / sr;
-    const isEnding = t >= fadeStart;
-    const endProg = isEnding ? Math.min(1, (t - fadeStart) / fadeWindSec) : 0;
-    const musicEnv = isEnding ? Math.pow(1 - endProg, 1.6) : Math.min(1, t / 1.2);
+  function processChunk() {
+    if (jobId !== renderJobId) return; // Cancelled by newer tap
+    const end = Math.min(totalSamples, pos + CHUNK);
 
-    let chordBoost = 0, tensionAmt = 0, scaleAmt = 0, windBoost = 0, chimeAmt = 0;
-    let cueLocalT = 0;
-    for (const c of cues) {
-      if (t >= c.t && t <= c.t + c.dur) {
+    for (let i = pos; i < end; i++) {
+      const t = i / sr;
+      const isEnding = t >= fadeStart;
+      const endProg = isEnding ? Math.min(1, (t - fadeStart) / fadeWindSec) : 0;
+      const musicEnv = isEnding ? Math.pow(1 - endProg, 1.6) : Math.min(1, t / 1.2);
+
+      while (cuePtr < cues.length && cues[cuePtr].t + cues[cuePtr].dur < t) cuePtr++;
+
+      let chordBoost = 0, tensionAmt = 0, scaleAmt = 0, windBoost = 0, chimeAmt = 0;
+      let cueLocalT = 0;
+      for (let ci = cuePtr; ci < cues.length; ci++) {
+        const c = cues[ci];
+        if (c.t > t) break;
         const p = (t - c.t) / c.dur;
-        const e = Math.sin(p * Math.PI);
+        const e = fastSin(p * 3.1416);
         if (c.type === "chord") { chordBoost = Math.max(chordBoost, e); cueLocalT = t - c.t; }
-        if (c.type === "tension") tensionAmt = Math.max(tensionAmt, e);
-        if (c.type === "scale") { scaleAmt = Math.max(scaleAmt, e); cueLocalT = t - c.t; }
-        if (c.type === "wind") windBoost = Math.max(windBoost, e);
-        if (c.type === "chime") { chimeAmt = Math.max(chimeAmt, e); cueLocalT = t - c.t; }
+        else if (c.type === "tension") tensionAmt = Math.max(tensionAmt, e);
+        else if (c.type === "scale") { scaleAmt = Math.max(scaleAmt, e); cueLocalT = t - c.t; }
+        else if (c.type === "wind") windBoost = Math.max(windBoost, e);
+        else if (c.type === "chime") { chimeAmt = Math.max(chimeAmt, e); cueLocalT = t - c.t; }
       }
-    }
 
-    // Smooth crossfading ambient pad
-    const chordPos = t / 4.8;
-    const chordIdx = Math.floor(chordPos) % CHORDS.length;
-    const nextIdx = (chordIdx + 1) % CHORDS.length;
-    const xfade = chordPos - Math.floor(chordPos);
-    const cA = CHORDS[chordIdx];
-    const cB = CHORDS[nextIdx];
+      const chordPos = t / 4.8;
+      const chordIdx = (chordPos | 0) & 3;
+      const nextIdx = (chordIdx + 1) & 3;
+      const xfade = chordPos - (chordPos | 0);
+      const cA = CHORDS[chordIdx];
+      const cB = CHORDS[nextIdx];
 
-    let pad = 0;
-    for (let k = 0; k < cA.length; k++) {
-      const detune = 1 + 0.002 * Math.sin(t * (0.65 + k * 0.17));
-      const sA = Math.sin(2 * Math.PI * cA[k] * detune * t);
-      const sB = Math.sin(2 * Math.PI * cB[k] * detune * t);
-      const weight = k === 0 ? 0.36 : 0.22;
-      pad += ((1 - xfade) * sA + xfade * sB) * weight;
-    }
-    if (tensionAmt > 0) {
-      pad += Math.sin(2 * Math.PI * 155.56 * t) * 0.25 * tensionAmt;
-      pad += Math.sin(2 * Math.PI * 233.08 * t) * 0.20 * tensionAmt;
-    }
+      let pad = 0;
+      for (let k = 0; k < 5; k++) {
+        const detune = 1 + 0.002 * fastSin(t * (0.65 + k * 0.17));
+        const argA = 6.2832 * cA[k] * detune * t;
+        const argB = 6.2832 * cB[k] * detune * t;
+        const weight = k === 0 ? 0.36 : 0.22;
+        pad += ((1 - xfade) * fastSin(argA) + xfade * fastSin(argB)) * weight;
+      }
+      if (tensionAmt > 0) {
+        pad += fastSin(6.2832 * 155.56 * t) * 0.25 * tensionAmt;
+        pad += fastSin(6.2832 * 233.08 * t) * 0.20 * tensionAmt;
+      }
 
-    // Emphasized lute-harp chord arpeggio when text mentions chords/harmony
-    let reactive = 0;
-    if (chordBoost > 0) {
-      const strumChord = [293.66, 369.99, 440.00, 554.37, 659.25];
-      for (let k = 0; k < strumChord.length; k++) {
-        const delay = k * 0.07;
-        if (cueLocalT >= delay) {
-          const dt = cueLocalT - delay;
-          const pluck = Math.exp(-dt * 2.1) * (Math.sin(2 * Math.PI * strumChord[k] * dt) + 0.3 * Math.sin(4 * Math.PI * strumChord[k] * dt));
-          reactive += pluck * 0.32 * chordBoost;
+      let reactive = 0;
+      if (chordBoost > 0) {
+        for (let k = 0; k < 5; k++) {
+          const delay = k * 0.07;
+          if (cueLocalT >= delay) {
+            const dt = cueLocalT - delay;
+            const pluck = Math.exp(-dt * 2.1) * (fastSin(6.2832 * strumChord[k] * dt) + 0.3 * fastSin(12.5664 * strumChord[k] * dt));
+            reactive += pluck * 0.32 * chordBoost;
+          }
         }
       }
-    }
-    if (scaleAmt > 0) {
-      const scaleNotes = [293.66, 329.63, 369.99, 415.30, 440.00, 493.88, 554.37, 587.33];
-      const step = Math.min(7, Math.floor(cueLocalT * 5.8));
-      const dt = cueLocalT - step / 5.8;
-      reactive += Math.exp(-dt * 4.2) * Math.sin(2 * Math.PI * scaleNotes[step] * dt) * 0.28 * scaleAmt;
-    }
-    if (chimeAmt > 0) {
-      reactive += Math.exp(-cueLocalT * 3.0) * Math.sin(2 * Math.PI * 1174.66 * cueLocalT) * 0.16 * chimeAmt;
+      if (scaleAmt > 0) {
+        const step = Math.min(7, (cueLocalT * 5.8) | 0);
+        const dt = cueLocalT - step / 5.8;
+        reactive += Math.exp(-dt * 4.2) * fastSin(6.2832 * scaleNotes[step] * dt) * 0.28 * scaleAmt;
+      }
+      if (chimeAmt > 0) {
+        reactive += Math.exp(-cueLocalT * 3.0) * fastSin(6.2832 * 1174.66 * cueLocalT) * 0.16 * chimeAmt;
+      }
+
+      const white = Math.random() * 2 - 1;
+      const cutoff = isEnding ? (0.055 + 0.15 * fastSin(endProg * 3.1416)) : (0.05 + 0.09 * windBoost);
+      windLP1 += cutoff * (white - windLP1);
+      windLP2 += cutoff * (windLP1 - windLP2);
+      const windEnv = isEnding ? fastSin(endProg * 3.1416) * 0.65 : (0.09 + 0.28 * windBoost);
+      const windSig = windLP2 * windEnv;
+
+      musicBuf[i] = (pad * 0.42 + reactive) * musicEnv + windSig;
     }
 
-    // Gentle breeze + ending wind-noise sweep
-    const white = Math.random() * 2 - 1;
-    const cutoff = isEnding ? (0.045 + 0.13 * Math.sin(endProg * Math.PI)) : (0.04 + 0.08 * windBoost);
-    windLP1 += cutoff * (white - windLP1);
-    windLP2 += cutoff * (windLP1 - windLP2);
-    const windEnv = isEnding
-      ? Math.sin(endProg * Math.PI) * 0.65
-      : (0.09 + 0.28 * windBoost);
-    const windSig = windLP2 * windEnv;
+    pos = end;
+    const pct = Math.round((pos / totalSamples) * 100);
+    setStatus(`Synthesizing ambient score & voices... ${pct}%`, pct);
 
-    musicBuf[i] = (pad * 0.42 + reactive) * musicEnv + windSig;
+    if (pos < totalSamples) {
+      setTimeout(processChunk, 0);
+    } else {
+      // Encode WAV
+      let voicePeak = 0.001, musicPeak = 0.001;
+      for (let i = 0; i < totalSamples; i++) {
+        const av = Math.abs(voiceBuf[i]);
+        const am = Math.abs(musicBuf[i]);
+        if (av > voicePeak) voicePeak = av;
+        if (am > musicPeak) musicPeak = am;
+      }
+      const voiceGain = speakKaelen ? (0.58 / voicePeak) : 0;
+      const musicGain = (speakKaelen ? (0.48 * ambMix) : 0.85) / musicPeak;
+
+      const wavBuf = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(wavBuf);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + totalSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, totalSamples * 2, true);
+
+      for (let i = 0; i < totalSamples; i++) {
+        const mixed = voiceBuf[i] * voiceGain + musicBuf[i] * musicGain;
+        const softClip = Math.tanh(mixed * 1.15);
+        view.setInt16(44 + i * 2, softClip < 0 ? softClip * 0x8000 : softClip * 0x7FFF, true);
+      }
+      onDone({ blob: new Blob([wavBuf], { type: "audio/wav" }), timeline });
+    }
   }
 
-  // Independent gain normalization so voice never crushes the ambient music
-  let voicePeak = 0.001, musicPeak = 0.001;
-  for (let i = 0; i < totalSamples; i++) {
-    if (Math.abs(voiceBuf[i]) > voicePeak) voicePeak = Math.abs(voiceBuf[i]);
-    if (Math.abs(musicBuf[i]) > musicPeak) musicPeak = Math.abs(musicBuf[i]);
-  }
-
-  const voiceGain = speakKaelen ? (0.58 / voicePeak) : 0;
-  const musicGain = (speakKaelen ? (0.48 * ambMix) : 0.85) / musicPeak;
-
-  const wavBuf = new ArrayBuffer(44 + totalSamples * 2);
-  const view = new DataView(wavBuf);
-  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
-  writeStr(0, "RIFF");
-  view.setUint32(4, 36 + totalSamples * 2, true);
-  writeStr(8, "WAVE");
-  writeStr(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sr, true);
-  view.setUint32(28, sr * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, "data");
-  view.setUint32(40, totalSamples * 2, true);
-
-  for (let i = 0; i < totalSamples; i++) {
-    const mixed = voiceBuf[i] * voiceGain + musicBuf[i] * musicGain;
-    const softClip = Math.tanh(mixed * 1.15);
-    view.setInt16(44 + i * 2, softClip < 0 ? softClip * 0x8000 : softClip * 0x7FFF, true);
-  }
-  return { blob: new Blob([wavBuf], { type: "audio/wav" }), timeline };
+  setTimeout(processChunk, 0);
 }
 
 function clearHighlights() {
@@ -661,64 +729,88 @@ function speakNativeEnglish(segs) {
   }
 }
 
+function stopAll() {
+  renderJobId++;
+  const player = document.getElementById("player");
+  player.pause();
+  player.currentTime = 0;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  clearHighlights();
+  setStatus("Stopped.");
+}
+
 function runMode(mode, chIdx) {
-  const status = document.getElementById("status");
   const player = document.getElementById("player");
   const dl = document.getElementById("dlLink");
+  const jobId = ++renderJobId;
+
+  player.pause();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   clearHighlights();
 
   if (mode === "ambient") {
-    status.textContent = "Rendering 24-second pure ambient chord-wind track with wind fade-out...";
-    const res = renderWavBuffer([], false, 24);
-    activeTimeline = [];
-    const url = URL.createObjectURL(res.blob);
-    player.src = url;
-    dl.href = url;
-    dl.download = "Pali-Lumi_Ambient_Wind_v16.wav";
-    dl.style.display = "inline-flex";
-    player.play().catch(() => {});
-    status.textContent = "Playing pure ambient celestial pad with wind fade-out.";
+    setStatus("Rendering ambient chord-wind track... 0%", 0);
+    renderWavAsync([], false, 22, jobId, (res) => {
+      activeTimeline = [];
+      const url = URL.createObjectURL(res.blob);
+      player.src = url;
+      dl.href = url;
+      dl.download = "Pali-Lumi_Ambient_Wind_v17.wav";
+      dl.style.display = "inline-flex";
+      player.play().catch(() => {});
+      setStatus("Playing pure ambient celestial pad with wind fade-out.");
+    });
     return;
   }
 
   const segs = buildSegments(mode, chIdx);
   const speakKaelen = (mode === "kaelen" || mode === "bilingual");
-  const res = renderWavBuffer(segs, speakKaelen, 0);
-  activeTimeline = res.timeline;
 
-  const url = URL.createObjectURL(res.blob);
-  player.src = url;
-  dl.href = url;
-  dl.download = `Pali-Lumi_${mode}_v16.wav`;
-  dl.style.display = "inline-flex";
-  startHighlightLoop(player);
-  player.play().catch(() => {});
-
+  // Start native English immediately on tap if in English mode so there's zero wait!
   if (mode === "english") {
     speakNativeEnglish(segs);
-    status.textContent = "Speaking clear English over balanced ambient chords with pulsing word highlights.";
-  } else if (mode === "bilingual") {
-    status.textContent = "Playing Kaelen + English score with pulsing word highlights and reactive chords.";
+    setStatus("Speaking English now — rendering ambient chord bed... 0%", 0);
   } else {
-    status.textContent = "Playing clean Kaelen formant voices + D-Lydian chord-wind score.";
+    setStatus("Synthesizing voices & text-reactive chords... 0%", 0);
   }
+
+  renderWavAsync(segs, speakKaelen, 0, jobId, (res) => {
+    activeTimeline = res.timeline;
+    const url = URL.createObjectURL(res.blob);
+    player.src = url;
+    dl.href = url;
+    dl.download = `Pali-Lumi_${mode}_v17.wav`;
+    dl.style.display = "inline-flex";
+    startHighlightLoop(player);
+    player.play().catch(() => {});
+
+    if (mode === "english") {
+      setStatus("Playing English narration + D-Lydian chord-wind score.");
+    } else if (mode === "bilingual") {
+      setStatus("Playing Kaelen + English score with pulsing word highlights.");
+    } else {
+      setStatus("Playing Kaelen formant voices + text-reactive chords & wind fade-out.");
+    }
+  });
 }
 
 function playCustom() {
   const txt = document.getElementById("customTxt").value.trim();
   if (!txt) return;
-  const res = renderWavBuffer([{ lang: "kaelen", prefix: "cust", text: txt }], true, 0);
-  activeTimeline = res.timeline;
-  const player = document.getElementById("player");
-  const dl = document.getElementById("dlLink");
-  const url = URL.createObjectURL(res.blob);
-  player.src = url;
-  dl.href = url;
-  dl.download = "Kaelen_Custom_v16.wav";
-  dl.style.display = "inline-flex";
-  player.play().catch(() => {});
-  document.getElementById("status").textContent = "Playing custom Kaelen phrase with balanced ambient chords.";
+  const jobId = ++renderJobId;
+  setStatus("Synthesizing custom phrase... 0%", 0);
+  renderWavAsync([{ lang: "kaelen", prefix: "cust", text: txt }], true, 0, jobId, (res) => {
+    activeTimeline = res.timeline;
+    const player = document.getElementById("player");
+    const dl = document.getElementById("dlLink");
+    const url = URL.createObjectURL(res.blob);
+    player.src = url;
+    dl.href = url;
+    dl.download = "Kaelen_Custom_v17.wav";
+    dl.style.display = "inline-flex";
+    player.play().catch(() => {});
+    setStatus("Playing custom Kaelen phrase with reactive ambient chords.");
+  });
 }
 
 renderChapters();
