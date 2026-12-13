@@ -93,7 +93,9 @@ textarea{width:100%;min-height:86px;background:#0009;color:var(--text);border:1p
 
   <details class="panel">
     <summary>Voices &amp; soundtrack</summary>
-    <div class="label">Delivery</div>
+    <div class="label">English voice</div>
+    <div class="grid" data-group="narrator"><button data-v="builtin" class="on">Built-in (always works)</button><button data-v="phone">Phone narrator</button></div>
+    <div class="label">Kaelen delivery</div>
     <div class="grid" data-group="delivery"><button data-v="sung" class="on">Sung</button><button data-v="spoken">Spoken</button></div>
     <div class="label">Voice cast</div>
     <div class="grid" data-group="voiceMode">
@@ -204,6 +206,11 @@ const LEXICON = [
   ["kor-ton", "overtone"], ["kema-ton", "modulation"], ["kal-kor", "final cadence"], ["kal-mi", "peace to you"]
 ];
 
+/* pronunciations for every word in the English story */
+const PRON = {};
+`breeze B R IY Z|carried K AE R IY D|come K AH M|flowed F L OW D|magic-light M AE JH IH K L AY T|makes M EY K S|out AW T|a AH|am AE M|among AH M AH NG|an AE N|and AE N D|are AA R|around AH R AW N D|as AE Z|asked AE S K T|at AE T|bass B EY S|became B IH K EY M|called K AO L D|came K EY M|campfire K AE M P F AY ER|cadence K EY D AH N S|chord K AO R D|chord-magic K AO R D M AE JH IH K|composed K AH M P OW Z D|composing K AH M P OW Z IH NG|consonance K AA N S AH N AH N S|created K R IY EY T AH D|dark D AA R K|daylight D EY L AY T|dissonance D IH S AH N AH N S|final F AY N AH L|for F AO R|friend F R EH N D|from F R AH M|harmony HH AA R M AH N IY|heard HH ER D|heartbeat HH AA R T B IY T|high HH AY|i AY|in IH N|into IH N T UW|is IH Z|kael K EY L|listened L IH S AH N D|looked L UH K T|lost L AO S T|lute L UW T|lute-melody L UW T M EH L AH D IY|made M EY D|magic M AE JH IH K|magic-motion M AE JH IH K M OW SH AH N|magic-sunlight M AE JH IH K S AH N L AY T|magic-wind M AE JH IH K W IH N D|make M EY K|making M EY K IH NG|mila M IY L AH|modulation M AA JH AH L EY SH AH N|moon M UW N|more M AO R|motion M OW SH AH N|mountain M AW N T AH N|moved M UW V D|my M AY|name N EY M|night N AY T|no N OW|not N AA T|note N OW T|of AH V|on AA N|over OW V ER|overtones OW V ER T OW N Z|peace P IY S|peacefully P IY S F AH L IY|played P L EY D|pure-tuned P Y UH R T UW N D|resolved R IH Z AA L V D|rhythm R IH DH AH M|river R IH V ER|said S EH D|saw S AO|scale S K EY L|seven-note S EH V AH N N OW T|sky S K AY|song S AO NG|soren S AO R AH N|sound-harmony S AW N D HH AA R M AH N IY|spoke S P OW K|stars S T AA R Z|stone-river S T OW N R IH V ER|the DH AH|they DH EY|three-note TH R IY N OW T|three-part TH R IY P AA R T|to T UW|toward T AO R D|traveler T R AE V AH L ER|trees T R IY Z|triad T R AY AE D|walked W AO K T|was W AH Z|watch W AA CH|watching W AA CH IH NG|what W AH T|will W IH L|wind W IH N D|with W IH DH|woods W UH D Z|wove W OW V|you Y UW|your Y AO R`
+  .split('|').forEach(line => { const [w, ...p] = line.split(' '); PRON[w] = p; });
+
 /* Sound engine: runs in a Web Worker (or on the page as a fallback). Must stay self-contained. */
 function engineFactory() {
   const SR = 22050, TAU = Math.PI * 2;
@@ -254,25 +261,79 @@ function engineFactory() {
     return out;
   }
 
+  /* ---- English ---- */
+  const EN_V = { IY:[280,2250,2900], IH:[400,1900,2550], EH:[550,1770,2490], AE:[690,1660,2490], AA:[730,1100,2500],
+    AO:[570,850,2500], AH:[610,1200,2550], UH:[450,1030,2380], UW:[320,900,2250], ER:[480,1350,1650] };
+  const GLIDE = { AY:['AA','IH'], EY:['EH','IY'], OY:['AO','IY'], AW:['AA','UH'], OW:['AO','UW'] };
+  const FUNCTION_WORDS = new Set('a an and are as at am for from i in into is my no of on the they to was will with you your'.split(' '));
+  function englishPhones(pron, word, tempo) {
+    const list = [];
+    for (const k of word) list.push(k);
+    const out = [], strong = !FUNCTION_WORDS.has(word);
+    const add = (d, o) => out.push(Object.assign({ d: d / tempo, av:0, an:0, nf:3000, nbw:2000, asp:0, F:null, bw:80 }, o));
+    const stop = (f2, voiced) => {
+      const nf = f2 < 1000 ? 900 : f2 < 2000 ? 4300 : 2100;
+      add(.038, { av: voiced ? .1 : 0, F:[220,f2,2500] });
+      add(.014, { an: voiced ? .24 : .4, nf, nbw: nf * .6, F:[350,f2,2500] });
+      if (!voiced) add(.018, { asp:.24, F:[450,f2,2500] });
+    };
+    const hiss = (d, an, nf, nbw, av, f2) => add(d, { an, nf, nbw, av, F:[320,f2,2500] });
+    let vowels = 0;
+    (pron[word] || []).forEach((p, i, all) => {
+      if (EN_V[p] || GLIDE[p]) {
+        const stressed = strong && vowels++ === 0;
+        const len = (stressed ? .14 : .07) * (p === 'AH' && !stressed ? .85 : 1);
+        if (GLIDE[p]) {
+          const a = EN_V[GLIDE[p][0]], b = EN_V[GLIDE[p][1]];
+          [0, .2, .55, 1].forEach((t, j) => add(Math.max(len, .11) * [.4, .2, .2, .2][j],
+            { av:1, F:a.map((v, k) => v + (b[k] - v) * t), vowel: j === 0, stressed }));
+        } else add(len, { av:1, F:EN_V[p], vowel:true, stressed });
+      }
+      else if (p === 'P') stop(900, false); else if (p === 'B') stop(900, true);
+      else if (p === 'T') stop(1750, false); else if (p === 'D') stop(1750, true);
+      else if (p === 'K') stop(2200, false); else if (p === 'G') stop(2200, true);
+      else if (p === 'CH') { stop(1800, false); hiss(.06, .26, 3000, 1600, 0, 1850); }
+      else if (p === 'JH') { stop(1800, true); hiss(.045, .18, 2900, 1600, .25, 1850); }
+      else if (p === 'M') add(.06, { av:.5, F:[270,900,2200], bw:140 });
+      else if (p === 'N') add(.055, { av:.5, F:[270,1650,2500], bw:140 });
+      else if (p === 'NG') add(.07, { av:.5, F:[270,2100,2500], bw:150 });
+      else if (p === 'L') add(.055, { av:.6, F:[360,1100,2700] });
+      else if (p === 'R') add(.055, { av:.65, F:[350,1150,1550] });
+      else if (p === 'W') add(.05, { av:.65, F:[300,680,2200] });
+      else if (p === 'Y') add(.045, { av:.65, F:[280,2250,3000] });
+      else if (p === 'S') hiss(.085, .22, 6200, 2600, 0, 1700);
+      else if (p === 'Z') hiss(.065, .14, 6200, 2600, .35, 1700);
+      else if (p === 'SH') hiss(.09, .26, 3000, 1500, 0, 1850);
+      else if (p === 'F') hiss(.075, .07, 4500, 6000, 0, 1100);
+      else if (p === 'V') hiss(.05, .05, 4500, 6000, .45, 1100);
+      else if (p === 'TH') hiss(.07, .055, 5500, 6000, 0, 1450);
+      else if (p === 'DH') hiss(.04, .04, 5000, 6000, .45, 1450);
+      else if (p === 'HH') { const v = EN_V[all[i + 1]] || EN_V.AH; add(.055, { asp:.42, F:v }); }
+    });
+    return out;
+  }
+
   function reson(f, bw) {
     const C = -Math.exp(-TAU * bw / SR), B = 2 * Math.exp(-Math.PI * bw / SR) * Math.cos(TAU * f / SR);
     return [1 - B - C, B, C];
   }
 
   /* Formant synthesis of one sentence */
-  function singSentence(words, ch, pitchScale, sung, tempo) {
+  function singSentence(words, ch, pitchScale, sung, tempo, pron) {
     const segs = [], spans = [];
     let t = 0, syl = 0;
     const last = words[words.length - 1].raw;
     const q = last.includes('?'), ex = last.includes('!');
-    const total = words.reduce((n, w) => n + (w.raw.toLowerCase().match(/[aeiouy]/g) || []).length, 0);
+    const bare = w => w.toLowerCase().replace(/[^a-z\-]/g, '');
+    const total = words.reduce((n, w) => n + (pron ? (pron[bare(w.raw)] || []).filter(p => EN_V[p] || GLIDE[p]).length : (w.raw.toLowerCase().match(/[aeiouy]/g) || []).length), 0);
     words.forEach((w, wi) => {
-      const ph = phones(w.raw, sung, tempo);
+      const ph = pron ? englishPhones(pron, bare(w.raw), tempo) : phones(w.raw, sung, tempo);
       const ws = t;
       ph.forEach(p => {
         if (p.vowel) {
           const final = wi === words.length - 1;
           if (final) p.d *= sung ? 1.9 : 1.3;
+
           const prog = syl / Math.max(1, total - 1);
           let hz = ch.pitch * pitchScale;
           if (sung) {
@@ -280,7 +341,7 @@ function engineFactory() {
             if (prog > .99) deg = q ? deg + 2 : nearest(12 * Math.round((SCALE[deg] - 2) / 12) + 2);
             hz = mtof(SCALE[Math.max(0, Math.min(SCALE.length - 1, deg))]);
           } else {
-            hz *= (1.1 - .18 * prog) * (syl % 2 ? .97 : 1.04) * (ex ? 1.08 : 1);
+            hz *= (1.1 - .18 * prog) * (pron ? (p.stressed ? 1.08 : .95) : syl % 2 ? .97 : 1.04) * (ex ? 1.08 : 1);
             if (q && prog > .75) hz *= 1 + (prog - .75) * 1.2;
           }
           p.hz = hz; syl++;
@@ -288,7 +349,7 @@ function engineFactory() {
         t += p.d; segs.push(p);
       });
       spans.push({ id: w.id, s: ws, e: t });
-      const gap = /[,:;]["”]?$/.test(w.raw) ? .2 : .035;
+      const gap = /[,:;]["”]?$/.test(w.raw) ? .2 : pron ? .012 : .035;
       segs.push({ d: gap / tempo, av:0, an:0, nf:3000, nbw:2000, asp:0, F:null, bw:80 });
       t += gap / tempo;
     });
@@ -446,7 +507,7 @@ function engineFactory() {
   function speakerFor(before, fallback) {
     const s = before.toLowerCase();
     const hits = [['soren', s.lastIndexOf('soren')], ['mila', s.lastIndexOf('mila')],
-                  ['kael', Math.max(s.lastIndexOf('sen-kema'), s.search(/kael(?!en)[^]*$/))]];
+                  ['kael', Math.max(s.lastIndexOf('sen-kema'), s.lastIndexOf('traveler'), s.search(/kael(?!en)[^]*$/))]];
     hits.sort((a, b) => b[1] - a[1]);
     return hits[0][1] >= 0 ? hits[0][0] : fallback;
   }
@@ -506,24 +567,29 @@ function engineFactory() {
     seed = 7;
     const { mode, chapters, tempo } = req;
     const sung = req.delivery !== 'spoken';
-    const speech = mode === 'kaelen' || mode === 'bilingual';
+    const speech = mode === 'kaelen' || mode === 'bilingual' || mode === 'english';
     const loop = mode === 'bed';
     const lines = [], words = [], sentences = [], markers = [], chapterStarts = [];
     let cursor = 1.8;
 
     if (speech) chapters.forEach((c, ci) => {
       chapterStarts.push({ ch: c.idx, t: ci ? cursor - .3 : 0 });
+      const passes = [];
+      if (mode !== 'english') passes.push(['k', c.kaelen]);
+      if (c.english) passes.push(['e', c.english]);
+      passes.forEach(([lang, text], pass) => {
+      if (pass) cursor += .35;
       let before = '', inQuote = false, who = 'narrator', group = [], si = 0;
-      const toks = c.kaelen.split(/(\s+)/);
+      const toks = text.split(/(\s+)/);
       const flush = () => {
         if (!group.length) return;
         const name = req.voiceMode === 'auto' ? group[0].who : req.voiceMode;
         const ch = CHARS[name];
         const scale = req.voiceMode === 'auto' ? req.pitch / 145 : req.pitch / ch.pitch;
-        const v = singSentence(group, ch, scale, sung, tempo);
+        const v = lang === 'e' ? singSentence(group, ch, scale, false, tempo * .96, req.pron) : singSentence(group, ch, scale, sung, tempo);
         lines.push({ at: cursor, out: v.out, pan: ch.pan });
         v.spans.forEach(p => words.push({ id: p.id, ch: c.idx, si, s: cursor + p.s, e: cursor + p.e }));
-        sentences.push({ ch: c.idx, si, s: cursor, e: cursor + v.dur, who: name, text: group.map(g => g.raw).join(' ') });
+        sentences.push({ lang, ch: c.idx, si, s: cursor, e: cursor + v.dur, who: name, text: group.map(g => g.raw).join(' ') });
         cursor += v.dur + .42 / tempo; si++; group = [];
       };
       toks.forEach((tok, i) => {
@@ -532,13 +598,14 @@ function engineFactory() {
         if (!inQuote && /^["“]/.test(tok)) { inQuote = true; who = speakerFor(before, 'narrator'); }
         /* a change of voice starts a new line, but not a new sentence */
         if (group.length && group[0].who !== (inQuote ? who : 'narrator')) { const keep = si; flush(); si = keep; cursor -= .2 / tempo; }
-        group.push({ raw: tok, id: 'k_' + c.idx + '_' + i, who: inQuote ? who : 'narrator' });
+        group.push({ raw: tok, id: lang + '_' + c.idx + '_' + i, who: inQuote ? who : 'narrator' });
         before += ' ' + tok;
         if (inQuote && (quotes >= 2 || (quotes === 1 && !/^["“]/.test(tok)))) inQuote = false;
         if (/[.!?]["”]?$/.test(tok)) flush();
       });
       flush();
-      if (mode === 'bilingual') { cursor += .3; markers.push({ ch: c.idx, t: cursor }); cursor += 1.2; }
+      });
+      if (mode === 'bilingual' && !c.english) { cursor += .3; markers.push({ ch: c.idx, t: cursor }); cursor += 1.2; }
       else cursor += .8;
       progress(5 + 45 * (ci + 1) / chapters.length);
     });
@@ -561,6 +628,7 @@ function engineFactory() {
       duckUnder(L, R, vL, vR);
       /* sparkle on the musical words */
       words.forEach(w => {
+        if (w.id[0] !== 'k') return;
         const c = chapters.find(c => c.idx === w.ch), tok = c.kaelen.split(/(\s+)/)[+w.id.split('_')[2]];
         if (/kord|son-kel|skal|kal-son|kor-ton|kema-ton|kal-kor|asta/i.test(tok))
           [74, 78, 81, 80].slice(0, /tri/i.test(tok) ? 3 : 4).forEach((m, i) => bell(L, R, w.s + i * .11, m, .045 * req.musicMix, .2 + i * .2));
@@ -596,7 +664,7 @@ function engineFactory() {
 const $ = id => document.getElementById(id);
 const player = document.querySelector('audio#main'), bed = document.querySelector('audio#bed');
 const synth = window.speechSynthesis || null;
-const opt = { mode:'kaelen', delivery:'sung', voiceMode:'auto', style:'lydian' };
+const opt = { narrator:'builtin', mode:'kaelen', delivery:'sung', voiceMode:'auto', style:'lydian' };
 
 /* sentence index of every word, matching the engine */
 function tokenize(text) {
@@ -614,7 +682,7 @@ const sentencesOf = text => {
 };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const markup = (text, idx, lang) => tokenize(text).map(t => !t.word ? t.tok :
-  `<span class="sent" data-s="${lang}_${idx}_${t.si}">${lang === 'k' ? `<span class="word" data-w="k_${idx}_${t.i}">${esc(t.tok)}</span>` : esc(t.tok)}</span>`).join('');
+  `<span class="sent" data-s="${lang}_${idx}_${t.si}"><span class="word" data-w="${lang}_${idx}_${t.i}">${esc(t.tok)}</span></span>`).join('');
 
 $('chapters').innerHTML = CHAPTERS.map((c, i) => `
   <article class="chapter" data-ch="${i}">
@@ -693,7 +761,7 @@ function primeSpeech() {
 
 function request(mode, list) {
   return { mode, chapters:list, voiceMode:opt.voiceMode, delivery:opt.delivery, style:opt.style,
-    pitch:+$('pitch').value, tempo:+$('tempo').value, musicMix:$('music').value / 100, revMix:$('reverb').value / 100 };
+    pron: PRON, pitch:+$('pitch').value, tempo:+$('tempo').value, musicMix:$('music').value / 100, revMix:$('reverb').value / 100 };
 }
 const bedRequest = () => request('bed', []);
 
@@ -712,12 +780,14 @@ async function start(scope, at = {}) {
   const token = ++jobToken;
   stopAll(); job = null; paused = false; busy = true; clearMarks(); sync();
   const idxs = scope.ch >= 0 ? [scope.ch] : CHAPTERS.map((_, i) => i);
-  const list = scope.custom ? [{ idx:99, kaelen:scope.custom }] : idxs.map(idx => ({ idx, kaelen:CHAPTERS[idx].kaelen }));
-  if (mode === 'bilingual') primeSpeech();
+  const own = opt.narrator === 'builtin';
+  const list = scope.custom ? [{ idx:99, kaelen:scope.custom }] : idxs.map(idx => Object.assign({ idx, kaelen:CHAPTERS[idx].kaelen },
+    own && (mode === 'english' || mode === 'bilingual') ? { english:CHAPTERS[idx].english } : {}));
+  if (mode === 'bilingual' && !own) primeSpeech();
   const bar = p => { if (token === jobToken) { $('status').textContent = `Weaving the sound… ${Math.round(p)}%`; $('seek').value = p * 10; } };
   try {
     let j;
-    if (mode === 'english') {
+    if (mode === 'english' && !own) {
       busy = false;
       if (!synth) { paused = true; sync(); $('status').textContent = 'This view has no narrator voice. Open it in Safari, or try Kaelen.'; return; }
       const queue = idxs.flatMap(ch => sentencesOf(CHAPTERS[ch].english).map((text, si) => ({ ch, si, text })));
@@ -734,7 +804,7 @@ async function start(scope, at = {}) {
     } else {
       const r = await render(request(mode, mode === 'music' ? [] : list), bar);
       j = Object.assign({ mode, scope, spoken:new Set() }, r);
-      if (mode === 'bilingual' && synth) j.bedUrl = (await render(bedRequest())).url;
+      if (mode === 'bilingual' && !own && synth) j.bedUrl = (await render(bedRequest())).url;
     }
     if (token !== jobToken) return;
     job = j; busy = false;
@@ -816,7 +886,7 @@ function speakNext() {
 function finishEnglish() { bed.pause(); finished(); }
 function finished() {
   paused = true; speaking = false;
-  if (job && job.mode === 'english') speech.i = 0, speaking = true;
+  if (job && job.queue) speech.i = 0, speaking = true;
   sync(); $('status').textContent = 'The end. Tap ▶ to hear it again.';
 }
 
@@ -846,7 +916,7 @@ function step(d) {
   const ch = Math.max(0, Math.min(CHAPTERS.length - 1, (now === 99 ? 0 : now) + d));
   const full = job && job.scope.ch === -1;
   if (opt.mode === 'music') { if (job) player.currentTime = Math.max(0, player.currentTime + d * 14.4); return; }
-  if (full && job.mode !== 'english') {
+  if (full && !job.queue) {
     stopSpeech(); bed.pause(); speaking = false;
     const t = job.chapterStarts[ch].t;
     job.spoken = new Set(job.markers.filter(m => m.t <= t).map(m => m.ch));
@@ -880,7 +950,8 @@ function show(ch, si, word, english) {
     $('stTitle').textContent = custom ? 'Your Kaelen' : CHAPTERS[ch].title;
     $('stKaelen').innerHTML = tokenize(text).filter(t => t.word && t.si === si)
       .map(t => `<span class="word" data-w="k_${ch}_${t.i}">${esc(t.tok)}</span>`).join(' ');
-    $('stEnglish').textContent = custom ? '' : sentencesOf(CHAPTERS[ch].english)[si] || '';
+    $('stEnglish').innerHTML = custom ? '' : tokenize(CHAPTERS[ch].english).filter(t => t.word && t.si === si)
+      .map(t => `<span class="word" data-w="e_${ch}_${t.i}">${esc(t.tok)}</span>`).join(' ');
     if (card && !$('story').classList.contains('open') && Date.now() - userScrolled > 4000 && !player.paused | english)
       card.scrollIntoView({ behavior:'smooth', block: 'center' });
   }
@@ -896,7 +967,7 @@ const NAMES = { narrator:'Storyteller', soren:'Soren', mila:'Mila', kael:'Kael' 
 function tick() {
   if (!job || busy) return;
   checkMarkers();
-  if (job.mode === 'english') {
+  if (job.queue) {
     $('time').textContent = `${speech.i + 1} / ${job.queue.length}`;
     $('seek').value = 1000 * speech.i / job.queue.length;
     if (!paused) $('status').textContent = 'Narrating in English';
@@ -925,24 +996,24 @@ function sync() {
 }
 
 player.addEventListener('timeupdate', tick);
-player.addEventListener('ended', () => { if (job && job.mode !== 'english' && player.src === job.url) finished(); });
+player.addEventListener('ended', () => { if (job && !job.queue && player.src === job.url) finished(); });
 /* keep the buttons honest when a call, headphones or the lock screen stops the audio */
 player.addEventListener('pause', () => { if (job && !speaking && !paused && !player.ended && player.paused) { paused = true; sync(); } });
-player.addEventListener('play', () => { if (job && !speaking && paused && job.mode !== 'english') { paused = false; sync(); } });
+player.addEventListener('play', () => { if (job && !speaking && paused && !job.queue) { paused = false; sync(); } });
 
 let seeking = false;
 $('seek').addEventListener('input', () => {
   if (!job || busy) return;
   seeking = true;
   const r = $('seek').value / 1000;
-  if (job.mode === 'english') { speech.i = Math.min(job.queue.length - 1, Math.floor(r * job.queue.length)); speaking = true; }
+  if (job.queue) { speech.i = Math.min(job.queue.length - 1, Math.floor(r * job.queue.length)); speaking = true; }
   else {
     if (speaking) { stopSpeech(); bed.pause(); speaking = false; if (!paused) player.play().catch(() => {}); }
     player.currentTime = r * job.duration;
     job.spoken = new Set((job.markers || []).filter(m => m.t <= player.currentTime).map(m => m.ch));
   }
 });
-$('seek').addEventListener('change', () => { seeking = false; if (job && job.mode === 'english' && !paused) resume(); });
+$('seek').addEventListener('change', () => { seeking = false; if (job && job.queue && !paused) resume(); });
 
 /* ---------- controls ---------- */
 let wakeLock = null;
@@ -997,7 +1068,7 @@ document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => start({ c
 /* changing a setting re-weaves what is loaded and keeps your place */
 function reweave() {
   if (!job) return;
-  const at = job.mode === 'english' ? { ch:chapterNow() } : current.word && opt.mode !== 'english' ? { word:current.word } : { ch:chapterNow() };
+  const at = job.queue ? { ch:chapterNow() } : current.word && current.word[0] === 'k' && opt.mode !== 'english' ? { word:current.word } : { ch:chapterNow() };
   const wasPaused = paused;
   start(job.scope, at);
   if (wasPaused) paused = true;
@@ -1047,7 +1118,10 @@ addEventListener('pointerup', e => {
 function playFrom(id) {
   const ch = +id.split('_')[1];
   if (ch === 99 || busy) return;
-  if (opt.mode === 'english' || opt.mode === 'music') return start({ ch });
+  if (opt.mode === 'music' || (opt.mode === 'english' && opt.narrator !== 'builtin') || (opt.mode !== 'bilingual' && (id[0] === 'e') !== (opt.mode === 'english'))) {
+    if (opt.mode === 'kaelen') return;   /* English words are not in the Kaelen audio */
+    return start({ ch });
+  }
   const w = job && job.words && job.words.find(w => w.id === id);
   if (!w) return start({ ch }, { word:id });
   stopSpeech(); bed.pause(); speaking = false;
