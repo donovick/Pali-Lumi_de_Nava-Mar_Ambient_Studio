@@ -93,8 +93,6 @@ textarea{width:100%;min-height:86px;background:#0009;color:var(--text);border:1p
 
   <details class="panel">
     <summary>Voices &amp; soundtrack</summary>
-    <div class="label">English voice</div>
-    <div class="grid" data-group="narrator"><button data-v="builtin" class="on">Built-in (always works)</button><button data-v="phone">Phone narrator</button></div>
     <div class="label">Kaelen delivery</div>
     <div class="grid" data-group="delivery"><button data-v="sung" class="on">Sung</button><button data-v="spoken">Spoken</button></div>
     <div class="label">Voice cast</div>
@@ -109,8 +107,8 @@ textarea{width:100%;min-height:86px;background:#0009;color:var(--text);border:1p
     <div class="grid" data-group="style"><button data-v="lydian" class="on">Lute &amp; chimes</button><button data-v="pad">Celestial pad</button><button data-v="rit">Heartbeat (Rit-Kor)</button></div>
     <div class="slider"><label>Voice pitch <span></span></label><input type="range" id="pitch" min="80" max="300" value="145"></div>
     <div class="slider"><label>Tempo <span></span></label><input type="range" id="tempo" min="0.7" max="1.35" step="0.05" value="1"></div>
-    <div class="slider"><label>Music <span></span></label><input type="range" id="music" min="0" max="100" value="60"></div>
-    <div class="slider"><label>Reverb <span></span></label><input type="range" id="reverb" min="0" max="100" value="45"></div>
+    <div class="slider"><label>Music <span></span></label><input type="range" id="music" min="0" max="100" value="40"></div>
+    <div class="slider"><label>Reverb <span></span></label><input type="range" id="reverb" min="0" max="100" value="18"></div>
     <div class="slider"><label>Panel opacity <span></span></label><input type="range" id="glass" min="25" max="95" value="74"></div>
   </details>
 
@@ -371,7 +369,7 @@ function engineFactory() {
         for (let k = 0; k < 3; k++) F[k] += (tgt[k] - F[k]) * .24;
         bw1 += (s.bw - bw1) * .25;
         hz += (s.hz - hz) * (sung ? .13 : .07);
-        co = [reson(F[0]*ch.f, bw1), reson(F[1]*ch.f, 100), reson(F[2]*ch.f, 150), reson(3400*ch.f, 250), reson(4400*ch.f, 350)];
+        co = [reson(F[0]*ch.f, bw1 * .8), reson(F[1]*ch.f, 80), reson(F[2]*ch.f, 120), reson(3400*ch.f, 250), reson(4400*ch.f, 350)];
         nc = reson(Math.min(s.nf, 9500), s.nbw);
       }
       av += (s.av - av) * .012; an += (s.an - an) * .03; asp += (s.asp - asp) * .02;
@@ -381,16 +379,16 @@ function engineFactory() {
       if (ph >= 1) ph -= 1;
       let g = 0;
       if (ph < .62) { const u = ph / .62; g = 2 * u - 3 * u * u; }
-      lp += (g - lp) * .72;
+      lp += (g - lp) * .9;
       const noise = rnd() * 2 - 1;
-      let x = lp * av + noise * (asp * .12 + av * ch.air * (ph < .62 ? 1 : .3) * .5);
+      let x = lp * av + noise * (asp * .08 + av * ch.air * (ph < .62 ? 1 : .3) * .08);
       for (let k = 0; k < 5; k++) {
         const c = co[k], v = y[k], r = c[0] * x + c[1] * v[0] + c[2] * v[1];
         v[1] = v[0]; v[0] = r; x = r;
       }
       const nr = nc[0] * noise + nc[1] * ny[0] + nc[2] * ny[1];
       ny[1] = ny[0]; ny[0] = nr;
-      out[i] = x - .55 * px + (nr - nx1) * an * 1.5;
+      out[i] = x - .82 * px + (nr - nx1) * an * .65;
       px = x;
       nx1 = nr;
     }
@@ -518,16 +516,8 @@ function engineFactory() {
       const a = Math.abs(vL[i]) + Math.abs(vR[i]);
       env += (a - env) * (a > env ? .003 : .00008);
       if (env < 1e-9) env = 0;
-      const d = env * 7, duck = 1 - .5 * (d < 1 ? d : 1);
+      const d = env * 7, duck = 1 - .7 * (d < 1 ? d : 1);
       L[i] *= duck; R[i] *= duck;
-    }
-  }
-  function wind(L, R, mix, rate) {
-    let wl = 0, wr = 0, gust = 0;
-    for (let i = 0; i < L.length; i++) {
-      if ((i & 63) === 0) gust = (.6 + .4 * osc(i / SR * rate)) * .07 * mix;
-      wl += ((rnd() * 2 - 1) - wl) * .035; wr += ((rnd() * 2 - 1) - wr) * .03;
-      L[i] += wl * gust; R[i] += wr * gust;
     }
   }
   function master(L, R, len, loop) {
@@ -586,7 +576,7 @@ function engineFactory() {
         const name = req.voiceMode === 'auto' ? group[0].who : req.voiceMode;
         const ch = CHARS[name];
         const scale = req.voiceMode === 'auto' ? req.pitch / 145 : req.pitch / ch.pitch;
-        const v = lang === 'e' ? singSentence(group, ch, scale, false, tempo * .96, req.pron) : singSentence(group, ch, scale, sung, tempo);
+        const v = lang === 'e' ? singSentence(group, ch, scale, false, tempo * .9, req.pron) : singSentence(group, ch, scale, sung, tempo);
         lines.push({ at: cursor, out: v.out, pan: ch.pan });
         v.spans.forEach(p => words.push({ id: p.id, ch: c.idx, si, s: cursor + p.s, e: cursor + p.e }));
         sentences.push({ lang, ch: c.idx, si, s: cursor, e: cursor + v.dur, who: name, text: group.map(g => g.raw).join(' ') });
@@ -635,19 +625,11 @@ function engineFactory() {
       });
     }
 
-    wind(L, R, mix, loop ? 4 / dur : .11);
-    /* campfire crackle in the campfire chapter */
-    sentences.filter(s => s.ch === 1).forEach(s => {
-      for (let t = s.s; t < s.e; t += .05 + rnd() * .22) {
-        const n = 40 + (rnd() * 160 | 0), o = Math.floor(t * SR), a = .03 + rnd() * .09, p = rnd();
-        for (let i = 0; i < n && o + i < N; i++) { const v = (rnd() * 2 - 1) * a * (1 - i / n) ** 2; L[o+i] += v * p; R[o+i] += v * (1 - p); }
-      }
-    });
     progress(72);
 
     const sendL = new Float32Array(N), sendR = new Float32Array(N);
     for (let i = 0; i < N; i++) {
-      sendL[i] = L[i] + (speech ? vL[i] * .55 : 0); sendR[i] = R[i] + (speech ? vR[i] * .55 : 0);
+      sendL[i] = L[i] + (speech ? vL[i] * .2 : 0); sendR[i] = R[i] + (speech ? vR[i] * .2 : 0);
       if (speech) { L[i] += vL[i]; R[i] += vR[i]; }
     }
     if (req.revMix > .01) reverb(sendL, sendR, L, R, req.revMix * .55);
