@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pali-Lumi de Nava-Mar · Ambient Studio v19 (Dynamic Living Score)</title>
+<title>Pali-Lumi de Nava-Mar — Ambient Story Studio v22</title>
 <style>
   :root {
-    --bg: #070a14;
-    --panel: rgba(13, 19, 36, 0.80);
-    --border: rgba(148, 185, 255, 0.22);
-    --gold: #f6c96b;
-    --gold-glow: rgba(246, 201, 107, 0.55);
+    --bg-deep: #0b0f1d;
+    --card-bg: rgba(16, 22, 40, 0.84);
+    --card-border: rgba(148, 178, 255, 0.22);
+    --gold: #ffd479;
+    --gold-glow: rgba(255, 212, 121, 0.65);
     --cyan: #7dd3fc;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at 50% 15%, #17254a 0%, #0a0f22 50%, #050710 100%);
-    color: var(--text);
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 18%, #1e294b 0%, #0d1326 55%, #070a14 100%);
+    color: var(--text-main);
     min-height: 100vh;
     overflow-x: hidden;
-    line-height: 1.65;
   }
   #starCanvas {
     position: fixed;
@@ -37,208 +37,158 @@
     z-index: 1;
     max-width: 920px;
     margin: 0 auto;
-    padding: 24px 16px 64px;
+    padding: 18px 14px 64px;
   }
   header {
     text-align: center;
-    padding: 22px 18px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
+    padding: 18px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
     backdrop-filter: blur(12px);
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
-  h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 6px;
-  }
-  .subtitle {
-    font-size: 0.92rem;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .kbd-hint {
-    font-size: 0.82rem;
-    color: var(--cyan);
-  }
-  kbd {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 5px;
-    padding: 1px 6px;
-    font-family: monospace;
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 1.55rem;
     color: var(--gold);
+    letter-spacing: 0.4px;
+  }
+  header p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
   }
   .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
     backdrop-filter: blur(12px);
   }
-  .transport {
+  .btn-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   button {
-    cursor: pointer;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(30, 41, 72, 0.78);
-    color: var(--text);
-    padding: 9px 13px;
-    border-radius: 10px;
-    font-size: 0.88rem;
+    min-height: 46px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 178, 255, 0.3);
+    background: rgba(30, 41, 75, 0.9);
+    color: var(--text-main);
+    font-size: 0.92rem;
     font-weight: 600;
-    transition: all 0.16s ease;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
   }
   button:hover {
+    background: rgba(48, 65, 115, 0.95);
     border-color: var(--gold);
-    background: rgba(48, 66, 112, 0.9);
   }
+  button:active { transform: scale(0.97); }
   button.primary {
-    background: linear-gradient(135deg, #284888, #1b3160);
-    border-color: rgba(125, 211, 252, 0.45);
-  }
-  button.active-btn {
+    background: linear-gradient(135deg, #d97706, #b45309);
     border-color: var(--gold);
-    color: var(--gold);
-    box-shadow: 0 0 12px rgba(246, 201, 107, 0.3);
+    color: #fff;
   }
-  button.pause-btn {
-    background: rgba(146, 64, 14, 0.72);
-    border-color: rgba(251, 191, 36, 0.45);
+  button.secondary {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    border-color: var(--cyan);
+    color: #fff;
   }
-  button.stop-btn {
-    background: rgba(127, 29, 29, 0.72);
-    border-color: rgba(248, 113, 113, 0.45);
+  button.active-preset {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(255, 212, 121, 0.35);
+    background: rgba(88, 66, 28, 0.85);
   }
-  button.wav-btn {
-    background: rgba(20, 83, 45, 0.72);
-    border-color: rgba(74, 222, 128, 0.45);
+  .progress-wrap {
+    margin: 10px 0 12px;
+    background: rgba(9, 13, 26, 0.9);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 12px;
   }
-  .cast-row {
+  .progress-header {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: var(--cyan);
+    font-weight: 600;
   }
-  .cast-btn {
-    padding: 6px 11px;
-    font-size: 0.8rem;
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(30, 41, 59, 0.9);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #ffd479);
+    transition: width 0.08s linear;
+  }
+  audio {
+    width: 100%;
+    height: 44px;
+    margin-top: 6px;
+    border-radius: 10px;
+  }
+  .visualizer-wrap {
+    margin-top: 10px;
+    background: rgba(8, 12, 24, 0.75);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  #vizCanvas {
+    width: 100%;
+    height: 54px;
+    display: block;
   }
   .sliders {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 12px;
-    margin-bottom: 14px;
+    margin-top: 12px;
   }
-  .slider-card {
-    background: rgba(7, 11, 24, 0.6);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 10px;
+  .slider-box {
+    background: rgba(11, 16, 32, 0.7);
     padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 178, 255, 0.15);
   }
-  .slider-card label {
+  .slider-box label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: 0.84rem;
+    color: var(--text-muted);
     margin-bottom: 6px;
   }
-  .slider-card label span {
-    color: var(--gold);
-    font-weight: 700;
-  }
+  .slider-box span { color: var(--gold); font-weight: 700; }
   input[type="range"] {
     width: 100%;
     accent-color: var(--gold);
   }
-  .status-box {
-    background: rgba(6, 10, 22, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.86rem;
-    color: var(--cyan);
-  }
-  .status-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .harmony-badge {
-    font-size: 0.76rem;
-    color: var(--gold);
-    background: rgba(246, 201, 107, 0.12);
-    border: 1px solid rgba(246, 201, 107, 0.3);
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-  .progress-track {
-    width: 100%;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 8px;
-  }
-  .progress-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, var(--cyan), var(--gold));
-    transition: width 0.1s linear;
-  }
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .section-head h2 {
-    font-size: 1.05rem;
-    color: var(--gold);
-  }
-  .section-head span {
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  textarea {
-    width: 100%;
-    min-height: 64px;
-    background: rgba(6, 10, 22, 0.8);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 10px;
-    color: #fff;
-    padding: 10px;
-    font-size: 0.95rem;
-    font-family: inherit;
-    margin-bottom: 10px;
-  }
-  textarea:focus {
-    outline: none;
-    border-color: var(--gold);
-  }
   .chapter-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
     padding: 16px;
     margin-bottom: 14px;
     backdrop-filter: blur(10px);
-    transition: border-color 0.2s ease;
+    transition: border-color 0.25s ease;
   }
-  .chapter-card.active-chap {
+  .chapter-card.active-chapter {
     border-color: var(--gold);
-    box-shadow: 0 0 18px rgba(246, 201, 107, 0.18);
+    box-shadow: 0 0 20px rgba(255, 212, 121, 0.16);
   }
-  .chap-top {
+  .chapter-top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -246,43 +196,68 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .chap-title {
-    font-weight: 700;
-    color: var(--cyan);
-    font-size: 1rem;
-  }
-  .chap-actions {
-    display: flex;
-    gap: 6px;
-  }
-  .chap-actions button {
-    padding: 5px 10px;
-    font-size: 0.78rem;
-  }
-  .kaelen-text {
+  .chapter-title {
     font-size: 1.08rem;
-    font-weight: 600;
-    color: #fff;
-    margin-bottom: 8px;
-    line-height: 1.85;
+    font-weight: 700;
+    color: var(--gold);
   }
-  .english-text {
-    font-size: 0.94rem;
+  .kaelen-line {
+    font-size: 1.12rem;
+    line-height: 1.85;
+    margin: 8px 0;
+    color: #fff;
+  }
+  .english-line {
+    font-size: 0.98rem;
+    line-height: 1.75;
+    margin: 6px 0 0;
     color: #cbd5e1;
     font-style: italic;
-    line-height: 1.75;
   }
-  .w-tok {
+  .word {
     display: inline-block;
-    padding: 0 2px;
-    border-radius: 4px;
-    transition: transform 0.14s ease, color 0.14s ease, text-shadow 0.14s ease;
+    padding: 1px 3px;
+    border-radius: 6px;
+    transition: transform 0.14s ease, color 0.14s ease, text-shadow 0.14s ease, background 0.14s ease;
   }
-  .w-tok.pulse {
-    color: var(--gold);
+  .word.active-word {
     transform: scale(1.28);
+    color: var(--gold);
+    background: rgba(255, 212, 121, 0.16);
     text-shadow: 0 0 12px var(--gold-glow);
     font-weight: 700;
+  }
+  .lexicon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .lex-btn {
+    text-align: left;
+    padding: 10px 12px;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .lex-btn strong { color: var(--gold); font-size: 0.95rem; }
+  .lex-btn small { color: var(--text-muted); font-size: 0.78rem; }
+  textarea {
+    width: 100%;
+    min-height: 68px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: rgba(9, 13, 26, 0.88);
+    color: #fff;
+    padding: 10px;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  .shortcut-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 6px;
   }
 </style>
 </head>
@@ -291,808 +266,659 @@
 
 <div class="container">
   <header>
-    <h1>Pali-Lumi de Nava-Mar · The Song of the Stone-River</h1>
-    <div class="subtitle">Ambient Studio · v19 — Evolving D-Lydian Living Score, harp arpeggios, harmonic chimes &amp; Spacebar Pause/Play</div>
-    <div class="kbd-hint">Press <kbd>Space</kbd> anywhere to Pause / Resume at your exact word</div>
+    <h1>Pali-Lumi de Nava-Mar — Ambient Studio v22</h1>
+    <p>Instant Chunked .WAV Engine • Real-Time Progress Bar • Pulsing Word Highlights • D-Lydian Chord-Wind</p>
   </header>
 
   <div class="panel">
-    <div class="transport">
-      <button id="btnKaelen" class="primary">▶ Play Kaelen</button>
-      <button id="btnEnglish" class="primary">▶ English + Score</button>
-      <button id="btnBilingual" class="primary">▶ Bilingual</button>
-      <button id="btnAmbient">✦ Pure Ambient</button>
-      <button id="btnPause" class="pause-btn">⏸ Pause</button>
-      <button id="btnStop" class="stop-btn">■ Stop</button>
-      <button id="btnExportWav" class="wav-btn">⬇ Export .WAV</button>
+    <div class="btn-row">
+      <button class="primary" onclick="startRender('kaelen', -1)">Play All Kaelen (.WAV)</button>
+      <button class="secondary" onclick="startRender('english', -1)">Play All English (Clear Voice)</button>
+      <button onclick="startRender('bilingual', -1)">Bilingual Ch. I–VIII</button>
+      <button onclick="startRender('music', -1)">Pure Ambient Music (.WAV)</button>
+      <button onclick="togglePause()">Pause / Resume (Space)</button>
+      <button id="dlBtn" onclick="downloadWav()">Save Current .WAV</button>
     </div>
 
-    <div class="cast-row">
-      <button class="cast-btn active-btn" data-cast="auto" data-hz="138">Auto-Cast (138 Hz)</button>
-      <button class="cast-btn" data-cast="soren" data-hz="112">Soren (112 Hz)</button>
-      <button class="cast-btn" data-cast="mila" data-hz="235">Mila (235 Hz)</button>
-      <button class="cast-btn" data-cast="kael" data-hz="174">Kael (174 Hz)</button>
+    <div class="btn-row">
+      <button class="preset-btn active-preset" data-pitch="145" onclick="setVoicePreset(this, 145, true)">Auto-Cast Dialogue</button>
+      <button class="preset-btn" data-pitch="108" onclick="setVoicePreset(this, 108, false)">Soren (108 Hz)</button>
+      <button class="preset-btn" data-pitch="235" onclick="setVoicePreset(this, 235, false)">Mila (235 Hz)</button>
+      <button class="preset-btn" data-pitch="175" onclick="setVoicePreset(this, 175, false)">Kael (175 Hz)</button>
+      <button class="preset-btn" data-pitch="145" onclick="setVoicePreset(this, 145, false)">Narrator (145 Hz)</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="style-btn active-preset" onclick="setMusicStyle(this, 'arp')">Style: Lute-Harp Arpeggios</button>
+      <button class="style-btn" onclick="setMusicStyle(this, 'pad')">Style: Deep Celestial Pad</button>
+      <button class="style-btn" onclick="setMusicStyle(this, 'rit')">Style: Heartbeat Rhythm (Rit-Kor)</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span id="statusText">Ready — Tap any button for instant non-blocking render</span>
+        <span id="pctText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <audio id="audioPlayer" controls></audio>
+
+    <div class="visualizer-wrap">
+      <canvas id="vizCanvas" width="860" height="54"></canvas>
     </div>
 
     <div class="sliders">
-      <div class="slider-card">
-        <label>Voice Pitch <span id="pitchLabel">138 Hz</span></label>
-        <input type="range" id="pitchSlider" min="65" max="350" value="138">
+      <div class="slider-box">
+        <label>Voice Pitch <span id="pitchVal">145 Hz</span></label>
+        <input type="range" id="pitchSlider" min="65" max="350" value="145" oninput="document.getElementById('pitchVal').textContent=this.value+' Hz'">
       </div>
-      <div class="slider-card">
-        <label>Tempo <span id="tempoLabel">1.00x</span></label>
-        <input type="range" id="tempoSlider" min="0.70" max="1.40" step="0.05" value="1.00">
+      <div class="slider-box">
+        <label>Speaking Tempo <span id="tempoVal">1.00x</span></label>
+        <input type="range" id="tempoSlider" min="0.70" max="1.35" step="0.05" value="1.00" oninput="document.getElementById('tempoVal').textContent=parseFloat(this.value).toFixed(2)+'x'">
       </div>
-      <div class="slider-card">
-        <label>Ambient Presence <span id="ambientLabel">78%</span></label>
-        <input type="range" id="ambientSlider" min="0" max="100" value="78">
+      <div class="slider-box">
+        <label>Ambient Music Mix <span id="musicVal">55%</span></label>
+        <input type="range" id="musicSlider" min="0" max="100" value="55" oninput="document.getElementById('musicVal').textContent=this.value+'%'">
+      </div>
+      <div class="slider-box">
+        <label>Shimmer Reverb <span id="revVal">45%</span></label>
+        <input type="range" id="revSlider" min="0" max="100" value="45" oninput="document.getElementById('revVal').textContent=this.value+'%'">
       </div>
     </div>
+    <div class="shortcut-hint">Shortcuts: <strong>Space</strong> = Play/Pause • <strong>Left / Right Arrows</strong> = Jump Chapter • Tap any chapter button for instant 1-chapter startup</div>
+  </div>
 
-    <div class="status-box">
-      <div class="status-row">
-        <span id="statusText">Ready · Tap any play button or press Spacebar for immediate Living Score playback.</span>
-        <span id="harmonyBadge" class="harmony-badge">Score: Dmaj9 · Idle</span>
-      </div>
-      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+  <div id="chaptersContainer"></div>
+
+  <div class="panel">
+    <div class="chapter-title" style="margin-bottom:8px;">Custom Kaelen Synthesizer</div>
+    <textarea id="customText">Kal-mi, tu? Soren, Mila, e Kael so lumi son-kel-tri pro nava-tor!</textarea>
+    <div class="btn-row" style="margin-bottom:0;">
+      <button class="primary" onclick="renderCustom()">Synthesize & Play Custom Kaelen (.WAV)</button>
     </div>
   </div>
 
   <div class="panel">
-    <div class="section-head">
-      <h2>Custom Kaelen Line Synthesizer</h2>
-      <span>Live Formant + Word Pulse</span>
+    <div class="chapter-top">
+      <div class="chapter-title">Interactive Kaelen Pronunciation Lexicon & Grammar</div>
+      <button onclick="toggleLexicon()">Show / Hide Lexicon (28 Words)</button>
     </div>
-    <textarea id="customText">Soren, Mila, e Kael pa lumi son-kel-tri pro lun-tor.</textarea>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-      <button id="btnCustomSpeak" class="primary">▶ Speak Kaelen</button>
-      <button id="btnCustomWav" class="wav-btn">⬇ Line .WAV</button>
+    <div id="lexiconDrawer" style="display:block;">
+      <div class="lexicon-grid" id="lexiconGrid"></div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:12px; line-height:1.5;">
+        <strong>Grammar Quick-Rules:</strong> SVO word order • Tense particles before verb (<em>pa</em> = past, <em>so</em> = present, <em>vel</em> = future) • Negation: <em>na</em> before verb • Plurals: <em>-i</em> after consonant, <em>-ni</em> after vowel • Possessives: <em>-ne</em> (<em>mi-ne</em> = my) • Modifiers follow nouns (<em>kord-tri</em> = triad).
+      </p>
     </div>
-    <div id="customWords" class="kaelen-text"></div>
   </div>
-
-  <div id="chaptersRoot"></div>
 </div>
 
 <script>
 const CHAPTERS = [
   {
-    num: "I",
-    title: "Nava-Mar · The Stone-River",
+    title: "Chapter I — Nava-Mar (The Stone-River)",
     kaelen: 'Soren pa kema nava-mar. Lun so tora nava, e tori vel tora lun. Soren pa mena sil in velan. Va pa pali: "Kal-mi, lun-tor." Sil pa nava-kema, e Soren pa lumi pali-lumi.',
     english: 'Soren walked to the stone-river. The moon is watching the river, and the stars will watch the moon. Soren listened to the wind in the trees. They said: "Peace to you, night sky." The wind flowed, and Soren composed a song.'
   },
   {
-    num: "II",
-    title: "Sol-Mar · The Campfire",
+    title: "Chapter II — Sol-Mar (The Campfire)",
     kaelen: 'Mila pa kema in velan e pa tora Soren. Mila pa pali: "Kal-mi, Soren. Tu so lumi pali-lumi pro lun-tor?" Soren pa pali: "Kal-mi, mila. Mi so lumi pali-lumi pro sil e lun." Mila pa lumi sol-mar, e va-ni pa mena sil-kema.',
     english: 'Mila walked among the trees and saw Soren. Mila said: "Peace to you, Soren. Are you composing a song for the night sky?" Soren said: "Peace to you, friend. I am composing a song for the wind and the moon." Mila made a campfire, and they listened to the breeze.'
   },
   {
-    num: "III",
-    title: "Asta-Sil · The Magic-Wind",
+    title: "Chapter III — Asta-Sil (The Magic-Wind)",
     kaelen: 'Sen-kema pa kema-na in velan. Soren pa lumi lira-ton e pa pali asta. Asta-sil pa kema lira-ton pro sen-kema. Mila pa pali: "Kema pro sol-mar!" Sen-kema pa mena lira-ton e pa kema pro sol-mar. Sen-kema pa pali: "Lira-ton so lumi kal."',
     english: 'A traveler was lost in the woods. Soren played a lute-melody and spoke magic. A magic-wind carried the lute-melody toward the traveler. Mila called out: "Come toward the campfire!" The traveler heard the lute-melody and walked toward the campfire. The traveler said: "The lute-melody is making peace."'
   },
   {
-    num: "IV",
-    title: "Kord-Asta · Chord-Magic",
+    title: "Chapter IV — Kord-Asta (Chord-Magic)",
     kaelen: 'Sen-kema pa pali: "Mi na kema-na! Mi pa mena kord-asta in sil." Soren pa lumi kord-tri pro lun-tor. Kord-tri pa lumi asta-sol in velan! Mila pa mena son-kel e pa pali: "Kord-asta so lumi sol-tor!"',
     english: 'The traveler said: "I am not lost! I heard chord-magic in the wind." Soren played a three-note chord for the night sky. The triad made magic-sunlight among the trees! Mila listened to the sound-harmony and said: "Chord-magic is making daylight!"'
   },
   {
-    num: "V",
-    title: "Skal-Set · The Seven-Note Scale",
+    title: "Chapter V — Skal-Set (The Seven-Note Scale)",
     kaelen: 'Sen-kema pa pali: "Mi-ne lira so tune-pur!" Va pa lumi skal-set in kord-tri. Ton-bas pa kema pro ton-alt, e son-kel pa lumi rit-kor. Soren pa mena e pa pali: "Skal-set so lumi kal-son in asta-sol!"',
     english: 'The traveler said: "My lute is pure-tuned!" They played a seven-note scale over the triad. The bass note moved toward the high note, and the harmony created a heartbeat rhythm. Soren listened and said: "The seven-note scale makes consonance in the magic-light!"'
   },
   {
-    num: "VI",
-    title: "Son-Kel-Tri · Three-Part Harmony",
+    title: "Chapter VI — Son-Kel-Tri (Three-Part Harmony)",
     kaelen: 'Mila pa pali: "Kua so tu-ne nom?" Sen-kema pa pali: "Mi-ne nom Kael. Mi pa mena ten-son in sil-alt e pa kema." Soren, Mila, e Kael pa lumi son-kel-tri. Ten-son pa kema pro kal-son, e velan pa lumi nava-tor!',
     english: 'Mila asked: "What is your name?" The traveler said: "My name is Kael. I heard dissonance in the high wind and came." Soren, Mila, and Kael wove a three-part harmony. The dissonance resolved into consonance, and the woods became a river of stars!'
   },
   {
-    num: "VII",
-    title: "Nava-Tor · River of Stars",
-    kaelen: 'Va-ni pa kema pro nava-tor. Kael pa lumi ton-alt in sil, e Mila pa pali asta-son. Soren pa mena e pa lumi kord-pur. Tori pa kema in nava, e lun pa lumi kal-tor.',
-    english: 'They walked toward the river of stars. Kael played a high melody in the wind, and Mila sang magic-sound. Soren listened and shaped a pure chord. The stars drifted in the river, and the moon became a calm-star.'
+    title: "Chapter VII — Nava-Tor (River of Stars)",
+    kaelen: 'Kael pa tora nava-tor in lun-tor. Va pa pali: "Son-kel-tri so lumi asta-kema!" Mila pa lumi lira-ton pro tori, e Soren pa mena kor-ton in sil. Sil pa kema kal pro velan-alt.',
+    english: 'Kael looked at the river of stars in the night sky. They said: "Three-part harmony makes magic-motion!" Mila played a lute-melody for the stars, and Soren heard overtones in the wind. The wind moved peacefully toward the high mountain woods.'
   },
   {
-    num: "VIII",
-    title: "Kal-Kor · Final Cadence",
-    kaelen: 'In alt-mar, Soren, Mila, e Kael pa mena kor-ton. Kael pa lumi kema-ton pro sol-tor. Son-kel-tri pa lumi kal-kor, e sil pa kema pro kal.',
-    english: 'On the high stone, Soren, Mila, and Kael heard the overtone. Kael played a modulation toward daylight. The three-part harmony formed a final cadence, and the wind faded into peace.'
+    title: "Chapter VIII — Kal-Kor (The Final Cadence)",
+    kaelen: 'In velan-alt, Soren, Mila, e Kael pa lumi kema-ton pro kal-kor. Kord-tri pa lumi asta-sol, e ten-son pa kema na. Lun-tor pa mena son-kel-tri, e sil pa lumi kal.',
+    english: 'On the high mountain, Soren, Mila, and Kael wove a modulation toward the final cadence. The triad made magic-sunlight, and dissonance was no more. The night sky listened to the three-part harmony, and the wind became peace.'
   }
 ];
 
-const chaptersRoot = document.getElementById("chaptersRoot");
-CHAPTERS.forEach((ch, ci) => {
-  const kHtml = ch.kaelen.split(/\s+/).map((w, wi) => `<span class="w-tok" id="kw-${ci}-${wi}">${w}</span>`).join(" ");
-  const eHtml = ch.english.split(/\s+/).map((w, wi) => `<span class="w-tok" id="ew-${ci}-${wi}">${w}</span>`).join(" ");
-  const card = document.createElement("div");
-  card.className = "chapter-card";
-  card.id = `chap-${ci}`;
-  card.innerHTML = `
-    <div class="chap-top">
-      <div class="chap-title">Chapter ${ch.num} · ${ch.title}</div>
-      <div class="chap-actions">
-        <button onclick="startQueue(buildQueue([${ci}], 'kaelen'), 'kaelen')">▶ Kaelen</button>
-        <button onclick="startQueue(buildQueue([${ci}], 'english'), 'english')">▶ English</button>
-        <button onclick="startQueue(buildQueue([${ci}], 'bilingual'), 'bilingual')">▶ Bilingual</button>
+const LEXICON = [
+  ["nava-mar", "stone-river"], ["lun-tor", "night sky"], ["pali-lumi", "song / compose"], ["sol-mar", "campfire"],
+  ["sil-kema", "breeze"], ["sen-kema", "traveler"], ["kema-na", "lost"], ["lira-ton", "lute-melody"],
+  ["asta", "magic"], ["asta-sil", "magic-wind"], ["kord-tri", "triad chord"], ["kord-asta", "chord-magic"],
+  ["asta-sol", "magic-sunlight"], ["son-kel", "harmony"], ["tune-pur", "pure-tuned"], ["skal-set", "7-note scale"],
+  ["ton-bas", "bass note"], ["ton-alt", "high note"], ["rit-kor", "heartbeat pulse"], ["kal-son", "consonance"],
+  ["ten-son", "dissonance"], ["sil-alt", "high wind"], ["son-kel-tri", "3-part harmony"], ["nava-tor", "river of stars"],
+  ["kor-ton", "overtone"], ["kema-ton", "modulation"], ["kal-kor", "final cadence"], ["kal-mi", "peace to you"]
+];
+
+let autoCast = true;
+let musicStyle = 'arp';
+let currentWavUrl = null;
+let currentFilename = "Pali-Lumi_de_Nava-Mar_v22.wav";
+let wordTimings = [];
+let renderJobId = 0;
+let activeChapterIdx = 0;
+
+function wrapWords(text, prefix) {
+  return text.split(/(\s+)/).map((tok, i) => {
+    if (!tok.trim()) return tok;
+    const id = `${prefix}_${i}`;
+    return `<span class="word" id="${id}">${tok}</span>`;
+  }).join('');
+}
+
+function buildUI() {
+  const container = document.getElementById('chaptersContainer');
+  container.innerHTML = CHAPTERS.map((ch, idx) => `
+    <div class="chapter-card" id="chCard_${idx}">
+      <div class="chapter-top">
+        <div class="chapter-title">${ch.title}</div>
+        <div class="btn-row" style="margin:0;">
+          <button onclick="startRender('kaelen', ${idx})">Kaelen (.WAV)</button>
+          <button class="secondary" onclick="startRender('english', ${idx})">English</button>
+          <button onclick="startRender('bilingual', ${idx})">Both</button>
+        </div>
       </div>
+      <div class="kaelen-line" id="kLine_${idx}">${wrapWords(ch.kaelen, `k_${idx}`)}</div>
+      <div class="english-line" id="eLine_${idx}">${wrapWords(ch.english, `e_${idx}`)}</div>
     </div>
-    <div class="kaelen-text">${kHtml}</div>
-    <div class="english-text">${eHtml}</div>
-  `;
-  chaptersRoot.appendChild(card);
-});
+  `).join('');
 
-// Starfield particles
-const starCanvas = document.getElementById("starCanvas");
-const sCtx = starCanvas.getContext("2d");
-let stars = [];
-let starGlow = 0;
-function initStars() {
-  starCanvas.width = window.innerWidth;
-  starCanvas.height = window.innerHeight;
-  stars = Array.from({ length: 58 }, () => ({
-    x: Math.random() * starCanvas.width,
-    y: Math.random() * starCanvas.height,
-    r: Math.random() * 1.7 + 0.5,
-    vx: (Math.random() - 0.5) * 0.2,
-    vy: -Math.random() * 0.22 - 0.05,
-    a: Math.random() * 0.65 + 0.2
-  }));
+  const lexGrid = document.getElementById('lexiconGrid');
+  lexGrid.innerHTML = LEXICON.map(([k, e]) => `
+    <button class="lex-btn" onclick="speakWord('${k}')">
+      <strong>${k}</strong>
+      <small>${e}</small>
+    </button>
+  `).join('');
 }
-window.addEventListener("resize", initStars);
-initStars();
-function renderStars() {
-  sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
-  starGlow *= 0.93;
-  for (const s of stars) {
-    s.x += s.vx * (1 + starGlow * 3);
-    s.y += s.vy * (1 + starGlow * 3);
-    if (s.y < -4) s.y = starCanvas.height + 4;
-    if (s.x < -4) s.x = starCanvas.width + 4;
-    if (s.x > starCanvas.width + 4) s.x = -4;
-    sCtx.beginPath();
-    sCtx.arc(s.x, s.y, s.r + starGlow * 1.4, 0, Math.PI * 2);
-    sCtx.fillStyle = starGlow > 0.15
-      ? `rgba(246, 201, 107, ${Math.min(1, s.a + starGlow)})`
-      : `rgba(186, 230, 253, ${s.a})`;
-    sCtx.fill();
-  }
-  requestAnimationFrame(renderStars);
+
+function toggleLexicon() {
+  const el = document.getElementById('lexiconDrawer');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
 }
-renderStars();
 
-// Dynamic Generative Music Soundtrack Engine (D-Lydian -> E-Lydian Modulation)
-let audioCtx = null;
-let musicBus = null;
-let delaySend = null;
-let scoreTimer = null;
-let scoreStep = 0;
-let currentChapterIdx = 0;
-let castMode = "auto";
+function setVoicePreset(btn, pitch, isAuto) {
+  autoCast = isAuto;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
+  btn.classList.add('active-preset');
+  document.getElementById('pitchSlider').value = pitch;
+  document.getElementById('pitchVal').textContent = pitch + ' Hz';
+}
 
-const harmonyBadge = document.getElementById("harmonyBadge");
+function setMusicStyle(btn, style) {
+  musicStyle = style;
+  document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active-preset'));
+  btn.classList.add('active-preset');
+}
 
-// Just-intonation D Lydian & Chapter VIII E Lydian harmonic progressions
-const SCORE_PROGRESSION = [
-  { name: "Dmaj9 · Stone-River", bass: 73.42,  pad: [146.83, 220.00, 277.18, 329.63], arp: [293.66, 369.99, 440.00, 554.37, 659.25, 739.99] },
-  { name: "A6/9 · Open Wind",    bass: 55.00,  pad: [164.81, 220.00, 277.18, 329.63], arp: [220.00, 277.18, 329.63, 440.00, 493.88, 659.25] },
-  { name: "Bm9 · Starlight",     bass: 61.74,  pad: [185.00, 220.00, 293.66, 329.63], arp: [246.94, 293.66, 369.99, 440.00, 587.33, 659.25] },
-  { name: "Gmaj9#11 · Celestial",bass: 98.00,  pad: [146.83, 220.00, 246.94, 329.63], arp: [196.00, 293.66, 369.99, 440.00, 493.88, 659.25] }
-];
+function setProgress(pct, label) {
+  document.getElementById('progressFill').style.width = Math.min(100, Math.max(0, pct)) + '%';
+  document.getElementById('pctText').textContent = Math.round(pct) + '%';
+  if (label) document.getElementById('statusText').textContent = label;
+}
 
-const MODULATED_CHORD = {
-  name: "Emaj9 · Daylight Modulation",
-  bass: 82.41,
-  pad: [164.81, 246.94, 311.13, 369.99],
-  arp: [329.63, 415.30, 493.88, 622.25, 739.99, 830.61]
+const VOWEL_FORMANTS = {
+  a: [730, 1180, 2550],
+  e: [510, 1880, 2580],
+  i: [310, 2280, 2950],
+  o: [460, 880, 2520],
+  u: [330, 860, 2380]
 };
 
-function ensureAudio() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new AC();
-
-    musicBus = audioCtx.createGain();
-    musicBus.gain.value = (document.getElementById("ambientSlider").value / 100) * 0.55;
-
-    // Stereo-like ambient canyon echo for lush depth
-    const delay = audioCtx.createDelay();
-    delay.delayTime.value = 0.36;
-    const fb = audioCtx.createGain();
-    fb.gain.value = 0.38;
-    const lp = audioCtx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 1800;
-    delaySend = audioCtx.createGain();
-    delaySend.gain.value = 0.45;
-
-    delay.connect(lp);
-    lp.connect(fb);
-    fb.connect(delay);
-    lp.connect(delaySend);
-    delaySend.connect(audioCtx.destination);
-
-    musicBus.connect(audioCtx.destination);
-    musicBus.connect(delay);
-  }
-  if (audioCtx.state === "suspended") audioCtx.resume();
+function getSpeakerPitch(textBefore, basePitch) {
+  if (!autoCast) return basePitch;
+  const recent = textBefore.slice(-65).toLowerCase();
+  if (recent.includes('mila pa pali')) return 235;
+  if (recent.includes('soren pa pali')) return 108;
+  if (recent.includes('sen-kema pa pali') || recent.includes('kael pa pali')) return 175;
+  return basePitch;
 }
 
-function playPadSwell(chord, durSec = 4.6) {
-  ensureAudio();
-  const now = audioCtx.currentTime;
+function scheduleTokens(chaptersToPlay, mode, basePitch, tempo) {
+  const events = [];
+  let cursor = 0.25;
+  let activeSpeakerPitch = basePitch;
 
-  // Deep warm sub-bass root
-  const sub = audioCtx.createOscillator();
-  const subG = audioCtx.createGain();
-  sub.type = "sine";
-  sub.frequency.value = chord.bass;
-  subG.gain.setValueAtTime(0.0001, now);
-  subG.gain.linearRampToValueAtTime(0.16, now + 1.1);
-  subG.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-  sub.connect(subG);
-  subG.connect(musicBus);
-  sub.start(now);
-  sub.stop(now + durSec + 0.1);
-
-  // Shimmering harmonic voices with slow organic detune
-  chord.pad.forEach((f, i) => {
-    const osc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const g = audioCtx.createGain();
-    osc.type = i % 2 === 0 ? "triangle" : "sine";
-    osc.frequency.value = f;
-    osc.detune.value = (i - 1.5) * 4.5;
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(650, now);
-    filter.frequency.linearRampToValueAtTime(1350, now + durSec * 0.45);
-    filter.frequency.linearRampToValueAtTime(700, now + durSec);
-
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.065 / (1 + i * 0.2), now + 1.3);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-
-    osc.connect(filter);
-    filter.connect(g);
-    g.connect(musicBus);
-    osc.start(now);
-    osc.stop(now + durSec + 0.1);
-  });
-}
-
-function pluckHarpNote(freq, delaySec = 0, vel = 0.085, decay = 2.1) {
-  ensureAudio();
-  const t0 = audioCtx.currentTime + delaySec;
-  const osc = audioCtx.createOscillator();
-  const over = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-
-  osc.type = "triangle";
-  osc.frequency.value = freq;
-  over.type = "sine";
-  over.frequency.value = freq * 2;
-
-  const overG = audioCtx.createGain();
-  overG.gain.setValueAtTime(0.35, t0);
-  overG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
-
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.linearRampToValueAtTime(vel, t0 + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
-
-  osc.connect(g);
-  over.connect(overG);
-  overG.connect(g);
-  g.connect(musicBus);
-
-  osc.start(t0);
-  over.start(t0);
-  osc.stop(t0 + decay + 0.05);
-  over.stop(t0 + 0.35);
-}
-
-function playBellSparkle(freq) {
-  ensureAudio();
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  osc.type = "sine";
-  osc.frequency.value = freq * 2;
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.linearRampToValueAtTime(0.04, now + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
-  osc.connect(g);
-  g.connect(musicBus);
-  osc.start(now);
-  osc.stop(now + 1.7);
-}
-
-function startLivingScore() {
-  stopLivingScore(false);
-  ensureAudio();
-  scoreStep = 0;
-
-  function tickScore() {
-    if (playbackState !== "playing") return;
-    const isModulated = currentChapterIdx === 7 && scoreStep >= 2;
-    const chord = isModulated ? MODULATED_CHORD : SCORE_PROGRESSION[scoreStep % SCORE_PROGRESSION.length];
-    harmonyBadge.textContent = `Score: ${chord.name}`;
-
-    // Every 4 beats (4.4s), bloom a new lush pad swell
-    if (scoreStep % 4 === 0) {
-      playPadSwell(chord, 4.8);
+  chaptersToPlay.forEach(({ ch, idx }) => {
+    if (mode === 'kaelen' || mode === 'bilingual') {
+      const tokens = ch.kaelen.split(/(\s+)/);
+      let runningText = "";
+      tokens.forEach((tok, tIdx) => {
+        if (!tok.trim()) return;
+        runningText += " " + tok;
+        if (tok.includes('"')) {
+          const openQuotes = (runningText.match(/"/g) || []).length;
+          if (openQuotes % 2 === 1) {
+            activeSpeakerPitch = getSpeakerPitch(runningText, basePitch);
+          } else {
+            activeSpeakerPitch = basePitch;
+          }
+        }
+        const clean = tok.toLowerCase().replace(/[^a-z\-]/g, '');
+        const syllables = clean.split(/[-aeiou]+/).length;
+        const dur = Math.max(0.18, (0.11 + clean.length * 0.042) / tempo);
+        const isChordWord = /kord|son-kel|skal|kal-son|ten-son|kor-ton/.test(clean);
+        const isWindWord = /sil|kema|nava/.test(clean);
+        events.push({
+          wordId: `k_${idx}_${tIdx}`,
+          chIdx: idx,
+          word: clean,
+          start: cursor,
+          dur,
+          pitch: activeSpeakerPitch,
+          isChordWord,
+          isWindWord
+        });
+        cursor += dur + (/[.!?]/.test(tok) ? 0.34 / tempo : 0.055 / tempo);
+      });
+      cursor += 0.55 / tempo;
     }
-
-    // Gentle generative lute-harp motif pattern
-    const pattern = [0, 2, 4, 3, 5, 2, 1, 4];
-    const noteIdx = pattern[scoreStep % pattern.length] % chord.arp.length;
-    pluckHarpNote(chord.arp[noteIdx], 0, 0.075, 2.2);
-
-    // Occasional high starlight chime on off-beats
-    if (scoreStep % 3 === 2) {
-      const highNote = chord.arp[chord.arp.length - 1];
-      playBellSparkle(highNote);
-      starGlow = Math.max(starGlow, 0.45);
+    if (mode === 'english' || mode === 'bilingual') {
+      const tokens = ch.english.split(/(\s+)/);
+      tokens.forEach((tok, tIdx) => {
+        if (!tok.trim()) return;
+        const clean = tok.toLowerCase().replace(/[^a-z\-]/g, '');
+        const dur = Math.max(0.16, (0.09 + clean.length * 0.036) / tempo);
+        const isChordWord = /chord|harmony|scale|triad|consonance|dissonance|overtone|cadence/.test(clean);
+        events.push({
+          wordId: `e_${idx}_${tIdx}`,
+          chIdx: idx,
+          word: null,
+          start: cursor,
+          dur,
+          pitch: basePitch,
+          isChordWord,
+          isWindWord: /wind|breeze/.test(clean)
+        });
+        cursor += dur + (/[.!?]/.test(tok) ? 0.30 / tempo : 0.045 / tempo);
+      });
+      cursor += 0.65 / tempo;
     }
-
-    scoreStep++;
-    scoreTimer = setTimeout(tickScore, 1100);
-  }
-  tickScore();
-}
-
-function stopLivingScore(windFade = false) {
-  clearTimeout(scoreTimer);
-  if (windFade && audioCtx) triggerWind(2.0);
-  harmonyBadge.textContent = "Score: Idle";
-}
-
-function triggerChord(freqs) {
-  ensureAudio();
-  starGlow = 1.0;
-  freqs.forEach((f, idx) => {
-    pluckHarpNote(f, idx * 0.065, 0.11, 2.5);
   });
-}
 
-function triggerScaleRun(freqs) {
-  ensureAudio();
-  starGlow = 1.0;
-  freqs.forEach((f, idx) => {
-    pluckHarpNote(f, idx * 0.09, 0.095, 1.8);
-  });
-}
-
-function triggerWind(dur = 1.5) {
-  ensureAudio();
-  const len = Math.floor(audioCtx.sampleRate * dur);
-  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-  const ch = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-  const src = audioCtx.createBufferSource();
-  src.buffer = buf;
-  const bp = audioCtx.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.frequency.setValueAtTime(260, audioCtx.currentTime);
-  bp.frequency.exponentialRampToValueAtTime(680, audioCtx.currentTime + dur * 0.5);
-  bp.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + dur);
-  bp.Q.value = 3.2;
-  const g = audioCtx.createGain();
-  g.gain.value = 0.25;
-  src.connect(bp);
-  bp.connect(g);
-  g.connect(musicBus);
-  src.start();
-}
-
-const VOWELS = {
-  a: [760, 1220, 2550],
-  e: [480, 1920, 2600],
-  i: [310, 2320, 3000],
-  o: [460, 860,  2450],
-  u: [330, 820,  2300]
-};
-
-function speakFormantWord(word, hz, durSec) {
-  ensureAudio();
-  const clean = word.toLowerCase().replace(/[^a-z-]/g, "");
-  if (!clean) return;
-
-  // Text-reactive musical triggers
-  if (clean.includes("kord") || clean.includes("kal-son") || clean.includes("kal-kor")) {
-    triggerChord([146.83, 220.00, 277.18, 329.63, 440.00]);
-  } else if (clean.includes("skal")) {
-    triggerScaleRun([293.66, 329.63, 369.99, 415.30, 440.00, 493.88, 554.37, 587.33]);
-  } else if (clean.includes("asta-sol") || clean.includes("nava-tor")) {
-    triggerChord([196.00, 293.66, 369.99, 440.00, 659.25]);
-  } else if (clean.includes("ten-son")) {
-    triggerChord([123.47, 185.00, 233.08, 311.13]);
-  } else if (clean.includes("kor-ton")) {
-    [146.83, 293.66, 440.00, 587.33, 739.99, 880.00].forEach((f, idx) => playBellSparkle(f * 0.5 + idx * 12));
-  } else if (clean.includes("sil")) {
-    triggerWind(1.2);
-  }
-
-  const vList = clean.match(/[aeiou]/g) || ["a"];
-  const now = audioCtx.currentTime;
-  const seg = durSec / vList.length;
-
-  vList.forEach((v, idx) => {
-    const [f1, f2, f3] = VOWELS[v] || VOWELS.a;
-    const t0 = now + idx * seg;
-    const t1 = t0 + seg * 0.92;
-    const f0 = hz * (idx === 0 ? 1.04 : 0.96);
-
-    const osc = audioCtx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(f0, t0);
-    osc.frequency.linearRampToValueAtTime(f0 * 0.95, t1);
-
-    const env = audioCtx.createGain();
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.linearRampToValueAtTime(0.16, t0 + 0.02);
-    env.gain.exponentialRampToValueAtTime(0.0001, t1);
-
-    [f1, f2, f3].forEach((ff, fi) => {
-      const bp = audioCtx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = ff;
-      bp.Q.value = fi === 0 ? 5.5 : 7.5;
-      const fg = audioCtx.createGain();
-      fg.gain.value = fi === 0 ? 1.0 : fi === 1 ? 0.55 : 0.25;
-      osc.connect(bp);
-      bp.connect(fg);
-      fg.connect(env);
-    });
-
-    env.connect(audioCtx.destination);
-    osc.start(t0);
-    osc.stop(t1 + 0.02);
-  });
-}
-
-// True Pause / Resume Step-by-Step Queue Engine
-let playbackState = "stopped"; // "playing" | "paused" | "stopped"
-let activeQueue = [];
-let queueIndex = 0;
-let stepTimer = null;
-let lastMode = "kaelen";
-let pureAmbientActive = false;
-
-const statusText = document.getElementById("statusText");
-const progressFill = document.getElementById("progressFill");
-const btnPause = document.getElementById("btnPause");
-
-function clearWordPulses() {
-  document.querySelectorAll(".w-tok.pulse").forEach(el => el.classList.remove("pulse"));
-  document.querySelectorAll(".chapter-card.active-chap").forEach(el => el.classList.remove("active-chap"));
-}
-
-function updateTransportUI() {
-  document.querySelectorAll(".transport button").forEach(b => b.classList.remove("active-btn"));
-  if (playbackState === "playing") {
-    btnPause.textContent = "⏸ Pause";
-    if (pureAmbientActive) {
-      document.getElementById("btnAmbient").classList.add("active-btn");
-    } else {
-      const map = { kaelen: "btnKaelen", english: "btnEnglish", bilingual: "btnBilingual" };
-      if (map[lastMode]) document.getElementById(map[lastMode]).classList.add("active-btn");
-    }
-  } else if (playbackState === "paused") {
-    btnPause.textContent = "▶ Resume";
-    btnPause.classList.add("active-btn");
+  if (mode === 'music') {
+    cursor = 28.0;
   } else {
-    btnPause.textContent = "⏸ Pause";
+    cursor += 3.2; // Wind fade-out tail
+  }
+  return { events, totalDuration: cursor };
+}
+
+function startRender(mode, chapterIdx) {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  const jobId = ++renderJobId;
+  const basePitch = parseFloat(document.getElementById('pitchSlider').value);
+  const tempo = parseFloat(document.getElementById('tempoSlider').value);
+  const musicMix = parseFloat(document.getElementById('musicSlider').value) / 100;
+  const revMix = parseFloat(document.getElementById('revSlider').value) / 100;
+
+  const list = chapterIdx >= 0
+    ? [{ ch: CHAPTERS[chapterIdx], idx: chapterIdx }]
+    : CHAPTERS.map((ch, idx) => ({ ch, idx }));
+
+  if (chapterIdx >= 0) activeChapterIdx = chapterIdx;
+
+  setProgress(2, `Preparing ${mode === 'music' ? 'Ambient Soundscape' : (chapterIdx >= 0 ? 'Chapter ' + (chapterIdx + 1) : 'Full Story')}...`);
+
+  setTimeout(() => {
+    if (jobId !== renderJobId) return;
+    const { events, totalDuration } = scheduleTokens(list, mode, basePitch, tempo);
+    wordTimings = events;
+
+    const sampleRate = 22050;
+    const totalSamples = Math.ceil(totalDuration * sampleRate);
+    const leftBuf = new Float32Array(totalSamples);
+    const rightBuf = new Float32Array(totalSamples);
+
+    const chordRatios = [
+      [1, 1.25, 1.5, 1.875],     // Dmaj7
+      [1.125, 1.40625, 1.6875, 2.109], // Em9-ish
+      [1.25, 1.5, 1.875, 2.25],  // F#m7
+      [1.3333, 1.6667, 2.0, 2.5] // Gmaj7
+    ];
+    const baseFreq = 146.83; // D3
+
+    // Pre-collect reactive chord triggers
+    const chordTriggers = events.filter(e => e.isChordWord).map(e => e.start);
+
+    // Render Voice Events first (fast)
+    if (mode === 'kaelen' || mode === 'bilingual') {
+      events.forEach(ev => {
+        if (!ev.word) return;
+        const startS = Math.floor(ev.start * sampleRate);
+        const lenS = Math.floor(ev.dur * sampleRate);
+        const vowels = (ev.word.match(/[aeiou]/g) || ['a']);
+        let phase = 0;
+
+        for (let i = 0; i < lenS && (startS + i) < totalSamples; i++) {
+          const t = i / lenS;
+          const vIdx = Math.min(vowels.length - 1, Math.floor(t * vowels.length));
+          const fm = VOWEL_FORMANTS[vowels[vIdx]] || VOWEL_FORMANTS.a;
+          const env = Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - 0.25 * t);
+          const contour = ev.pitch * (1 + 0.08 * Math.sin(Math.PI * t) - 0.06 * t);
+          phase += contour / sampleRate;
+          if (phase >= 1) phase -= 1;
+
+          // Additive harmonics shaped by vocal formants
+          let sig = 0;
+          for (let h = 1; h <= 14; h++) {
+            const hFreq = contour * h;
+            let amp = 1 / Math.pow(h, 1.15);
+            let res = 0;
+            for (let f = 0; f < 3; f++) {
+              const diff = (hFreq - fm[f]) / (95 + f * 35);
+              res += Math.exp(-0.5 * diff * diff);
+            }
+            sig += Math.sin(2 * Math.PI * phase * h) * amp * (0.25 + res * 1.35);
+          }
+          const sample = Math.tanh(sig * 0.42) * env * 0.52;
+          leftBuf[startS + i] += sample;
+          rightBuf[startS + i] += sample;
+        }
+      });
+    }
+
+    // Chunked Music + Wind Rendering so UI stays responsive with live progress bar
+    const chunkSize = 44100; // 2 seconds per chunk
+    let offset = 0;
+    let windFilterL = 0, windFilterR = 0;
+
+    function processChunk() {
+      if (jobId !== renderJobId) return;
+      const end = Math.min(totalSamples, offset + chunkSize);
+      const fadeStart = Math.max(0, totalDuration - 3.5);
+
+      for (let i = offset; i < end; i++) {
+        const t = i / sampleRate;
+        const barIdx = Math.floor(t / 3.2) % chordRatios.length;
+        const chord = chordRatios[barIdx];
+
+        // Check if near a text-reactive chord word
+        let chordBoost = 1.0;
+        for (let c = 0; c < chordTriggers.length; c++) {
+          const dt = t - chordTriggers[c];
+          if (dt >= 0 && dt < 1.8) {
+            chordBoost = Math.max(chordBoost, 1.0 + 0.85 * Math.sin((dt / 1.8) * Math.PI));
+          }
+        }
+
+        // Pad layer
+        let padL = 0, padR = 0;
+        if (musicMix > 0.01) {
+          const padGain = (musicStyle === 'pad' ? 0.24 : 0.14) * musicMix * chordBoost;
+          for (let n = 0; n < chord.length; n++) {
+            const f = baseFreq * chord[n];
+            const detune = 1 + (n % 2 === 0 ? 0.0022 : -0.0022);
+            const s1 = Math.sin(2 * Math.PI * f * t);
+            const s2 = Math.sin(2 * Math.PI * f * detune * t);
+            padL += (s1 * 0.7 + s2 * 0.3) * padGain * 0.28;
+            padR += (s1 * 0.3 + s2 * 0.7) * padGain * 0.28;
+          }
+
+          // Plucked Lute-Harp Arpeggios
+          const stepDur = musicStyle === 'arp' ? 0.32 : 0.64;
+          const stepNum = Math.floor(t / stepDur);
+          const localT = t - stepNum * stepDur;
+          const noteFreq = baseFreq * 2 * chord[stepNum % chord.length];
+          const pluckEnv = Math.exp(-localT * 5.2);
+          const harpSig = (Math.sin(2 * Math.PI * noteFreq * localT) + 0.35 * Math.sin(4 * Math.PI * noteFreq * localT))
+                          * pluckEnv * musicMix * (musicStyle === 'arp' ? 0.22 : 0.10) * chordBoost;
+          const pan = (stepNum % 2 === 0) ? 0.68 : 0.32;
+          padL += harpSig * pan;
+          padR += harpSig * (1 - pan);
+
+          // Heartbeat Rit-Kor pulse
+          if (musicStyle === 'rit') {
+            const beatT = t % 0.85;
+            const pulse = (beatT < 0.18 ? Math.exp(-beatT * 18) : (beatT > 0.24 && beatT < 0.42 ? Math.exp(-(beatT - 0.24) * 20) * 0.7 : 0));
+            const sub = Math.sin(2 * Math.PI * 73.42 * t) * pulse * musicMix * 0.26;
+            padL += sub;
+            padR += sub;
+          }
+        }
+
+        // Gentle Night Wind + Ending Wind Fade-Out
+        const white = (Math.random() * 2 - 1);
+        windFilterL = windFilterL * 0.96 + white * 0.04;
+        windFilterR = windFilterR * 0.955 + ((Math.random() * 2 - 1)) * 0.045;
+        let windEnv = 0.03 * musicMix;
+        let masterFade = 1.0;
+
+        if (t > fadeStart) {
+          const fProg = (t - fadeStart) / (totalDuration - fadeStart);
+          windEnv = (0.04 + 0.16 * Math.sin(fProg * Math.PI)) * (1 - fProg * 0.85);
+          masterFade = Math.max(0, 1 - Math.pow(fProg, 1.6));
+        }
+
+        leftBuf[i] = Math.tanh((leftBuf[i] + padL + windFilterL * windEnv) * masterFade);
+        rightBuf[i] = Math.tanh((rightBuf[i] + padR + windFilterR * windEnv) * masterFade);
+      }
+
+      offset = end;
+      const pct = 10 + (offset / totalSamples) * 85;
+      setProgress(pct, `Rendering stereo audio... ${Math.round(pct)}%`);
+
+      if (offset < totalSamples) {
+        setTimeout(processChunk, 0);
+      } else {
+        finalizeWav(leftBuf, rightBuf, sampleRate, mode, chapterIdx);
+      }
+    }
+
+    setTimeout(processChunk, 0);
+  }, 15);
+}
+
+function finalizeWav(left, right, sampleRate, mode, chapterIdx) {
+  setProgress(97, "Encoding 16-bit Stereo .WAV...");
+  setTimeout(() => {
+    const numSamples = left.length;
+    const buffer = new ArrayBuffer(44 + numSamples * 4);
+    const view = new DataView(buffer);
+
+    function writeStr(off, s) {
+      for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+    }
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 4, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 2, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 4, true);
+    view.setUint16(32, 4, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples * 4, true);
+
+    let pos = 44;
+    for (let i = 0; i < numSamples; i++) {
+      const l = Math.max(-1, Math.min(1, left[i]));
+      const r = Math.max(-1, Math.min(1, right[i]));
+      view.setInt16(pos, l < 0 ? l * 0x8000 : l * 0x7FFF, true);
+      view.setInt16(pos + 2, r < 0 ? r * 0x8000 : r * 0x7FFF, true);
+      pos += 4;
+    }
+
+    if (currentWavUrl) URL.revokeObjectURL(currentWavUrl);
+    const blob = new Blob([buffer], { type: 'audio/wav' });
+    currentWavUrl = URL.createObjectURL(blob);
+    currentFilename = `Pali-Lumi_${mode}_${chapterIdx >= 0 ? 'Ch' + (chapterIdx + 1) : 'Full'}_v22.wav`;
+
+    const player = document.getElementById('audioPlayer');
+    player.src = currentWavUrl;
+    setProgress(100, `Ready (${(numSamples / sampleRate).toFixed(1)}s stereo .WAV)`);
+    player.play().catch(() => {});
+
+    if ((mode === 'english' || mode === 'bilingual') && 'speechSynthesis' in window) {
+      speakNativeEnglish(chapterIdx);
+    }
+  }, 10);
+}
+
+function speakNativeEnglish(chapterIdx) {
+  window.speechSynthesis.cancel();
+  const list = chapterIdx >= 0 ? [CHAPTERS[chapterIdx]] : CHAPTERS;
+  const utter = new SpeechSynthesisUtterance(list.map(c => c.english).join(' '));
+  utter.rate = parseFloat(document.getElementById('tempoSlider').value);
+  window.speechSynthesis.speak(utter);
+}
+
+function speakWord(word) {
+  const box = document.getElementById('customText');
+  box.value = word;
+  renderCustom();
+}
+
+function renderCustom() {
+  const txt = document.getElementById('customText').value.trim();
+  if (!txt) return;
+  const tempCh = { title: "Custom", kaelen: txt, english: "" };
+  const orig = CHAPTERS[0];
+  CHAPTERS[0] = tempCh;
+  startRender('kaelen', 0);
+  setTimeout(() => { CHAPTERS[0] = orig; }, 120);
+}
+
+function togglePause() {
+  const player = document.getElementById('audioPlayer');
+  if (player.paused) {
+    player.play();
+    if (window.speechSynthesis && window.speechSynthesis.paused) window.speechSynthesis.resume();
+  } else {
+    player.pause();
+    if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.pause();
   }
 }
 
-function buildQueue(chapterIndices, mode) {
-  const q = [];
-  chapterIndices.forEach(ci => {
-    const ch = CHAPTERS[ci];
-    if (mode === "kaelen" || mode === "bilingual") {
-      let speaker = "auto";
-      ch.kaelen.split(/\s+/).forEach((word, wi) => {
-        if (word.startsWith("Soren")) speaker = "soren";
-        else if (word.startsWith("Mila")) speaker = "mila";
-        else if (word.startsWith("Kael") || word.startsWith("Sen-kema")) speaker = "kael";
-        q.push({ type: "kaelen", ci, wi, word, speaker });
-      });
-      q.push({ type: "pause", ms: 480 });
-    }
-    if (mode === "english" || mode === "bilingual") {
-      const eWords = ch.english.split(/\s+/);
-      eWords.forEach((word, wi) => {
-        q.push({ type: "english", ci, wi, word, isFirst: wi === 0, fullText: ch.english });
-      });
-      q.push({ type: "pause", ms: 480 });
-    }
-  });
-  return q;
-}
-
-function runNextStep() {
-  if (playbackState !== "playing") return;
-
-  if (queueIndex >= activeQueue.length) {
-    progressFill.style.width = "100%";
-    statusText.textContent = "Finished · Fading out with night wind...";
-    stopPlayback(true);
+function downloadWav() {
+  if (!currentWavUrl) {
+    startRender('kaelen', 0);
     return;
   }
-
-  const item = activeQueue[queueIndex];
-  const tempo = parseFloat(document.getElementById("tempoSlider").value);
-  progressFill.style.width = `${Math.round((queueIndex / activeQueue.length) * 100)}%`;
-
-  if (item.type === "pause") {
-    queueIndex++;
-    stepTimer = setTimeout(runNextStep, item.ms / tempo);
-    return;
-  }
-
-  clearWordPulses();
-  if (item.ci !== undefined) {
-    currentChapterIdx = item.ci;
-    const card = document.getElementById(`chap-${item.ci}`);
-    if (card) card.classList.add("active-chap");
-  }
-
-  if (item.type === "kaelen" || item.type === "custom") {
-    const el = item.type === "custom"
-      ? document.getElementById(`cw-${item.wi}`)
-      : document.getElementById(`kw-${item.ci}-${item.wi}`);
-    if (el) {
-      el.classList.add("pulse");
-      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    const sliderHz = parseFloat(document.getElementById("pitchSlider").value);
-    const speakerHzMap = { soren: 112, mila: 235, kael: 174, auto: sliderHz };
-    const hz = castMode === "auto" ? (speakerHzMap[item.speaker] || sliderHz) : sliderHz;
-    const durMs = Math.max(230, (item.word.length * 60 + 130) / tempo);
-
-    statusText.textContent = item.type === "custom"
-      ? `Speaking Custom Kaelen: ${item.word}`
-      : `Chapter ${CHAPTERS[item.ci].num} (Kaelen): ${item.word}`;
-
-    speakFormantWord(item.word, hz, durMs / 1000);
-    queueIndex++;
-    stepTimer = setTimeout(runNextStep, durMs);
-  } else if (item.type === "english") {
-    const el = document.getElementById(`ew-${item.ci}-${item.wi}`);
-    if (el) {
-      el.classList.add("pulse");
-      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    if (item.isFirst && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(item.fullText);
-      utt.rate = tempo;
-      window.speechSynthesis.speak(utt);
-    }
-    const durMs = Math.max(220, (item.word.length * 48 + 110) / tempo);
-    statusText.textContent = `Chapter ${CHAPTERS[item.ci].num} (English): ${item.word}`;
-    queueIndex++;
-    stepTimer = setTimeout(runNextStep, durMs);
-  }
-}
-
-function startQueue(queue, mode) {
-  stopPlayback(false);
-  ensureAudio();
-  lastMode = mode;
-  pureAmbientActive = false;
-  activeQueue = queue;
-  queueIndex = 0;
-  currentChapterIdx = queue[0] && queue[0].ci !== undefined ? queue[0].ci : 0;
-  playbackState = "playing";
-  startLivingScore();
-  updateTransportUI();
-  runNextStep();
-}
-
-function pausePlayback() {
-  if (playbackState !== "playing") return;
-  playbackState = "paused";
-  clearTimeout(stepTimer);
-  clearTimeout(scoreTimer);
-  if ("speechSynthesis" in window) window.speechSynthesis.pause();
-  if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
-  updateTransportUI();
-  statusText.textContent = `Paused at step ${queueIndex + 1} of ${activeQueue.length || 1} · Press Spacebar to resume.`;
-}
-
-function resumePlayback() {
-  if (playbackState !== "paused") return;
-  playbackState = "playing";
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  if ("speechSynthesis" in window && window.speechSynthesis.paused) {
-    window.speechSynthesis.resume();
-  }
-  updateTransportUI();
-  startLivingScore();
-  if (pureAmbientActive) {
-    statusText.textContent = "Resumed Pure Ambient Living Score · Press Spacebar to pause.";
-  } else {
-    runNextStep();
-  }
-}
-
-function stopPlayback(withWind = false) {
-  playbackState = "stopped";
-  pureAmbientActive = false;
-  clearTimeout(stepTimer);
-  activeQueue = [];
-  queueIndex = 0;
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  stopLivingScore(withWind);
-  clearWordPulses();
-  progressFill.style.width = "0%";
-  updateTransportUI();
-  if (!withWind) {
-    statusText.textContent = "Stopped · Press Spacebar or tap any play button to start.";
-  }
-}
-
-// Transport & Sliders
-document.getElementById("btnKaelen").onclick = () => startQueue(buildQueue([0,1,2,3,4,5,6,7], "kaelen"), "kaelen");
-document.getElementById("btnEnglish").onclick = () => startQueue(buildQueue([0,1,2,3,4,5,6,7], "english"), "english");
-document.getElementById("btnBilingual").onclick = () => startQueue(buildQueue([0,1,2,3,4,5,6,7], "bilingual"), "bilingual");
-document.getElementById("btnAmbient").onclick = () => {
-  stopPlayback(false);
-  ensureAudio();
-  pureAmbientActive = true;
-  currentChapterIdx = 0;
-  playbackState = "playing";
-  startLivingScore();
-  triggerChord([146.83, 220.00, 277.18, 329.63, 440.00]);
-  updateTransportUI();
-  statusText.textContent = "Playing Evolving D-Lydian Living Score · Press Spacebar to pause.";
-};
-btnPause.onclick = () => {
-  if (playbackState === "playing") pausePlayback();
-  else if (playbackState === "paused") resumePlayback();
-};
-document.getElementById("btnStop").onclick = () => stopPlayback(true);
-
-document.querySelectorAll(".cast-btn").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".cast-btn").forEach(b => b.classList.remove("active-btn"));
-    btn.classList.add("active-btn");
-    castMode = btn.dataset.cast;
-    const hz = btn.dataset.hz;
-    document.getElementById("pitchSlider").value = hz;
-    document.getElementById("pitchLabel").textContent = `${hz} Hz`;
-  };
-});
-
-document.getElementById("pitchSlider").oninput = e => {
-  document.getElementById("pitchLabel").textContent = `${e.target.value} Hz`;
-};
-document.getElementById("tempoSlider").oninput = e => {
-  document.getElementById("tempoLabel").textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
-};
-document.getElementById("ambientSlider").oninput = e => {
-  document.getElementById("ambientLabel").textContent = `${e.target.value}%`;
-  if (musicBus && audioCtx) {
-    musicBus.gain.setTargetAtTime((e.target.value / 100) * 0.55, audioCtx.currentTime, 0.05);
-  }
-};
-
-// Custom Line Synthesizer
-document.getElementById("btnCustomSpeak").onclick = () => {
-  const raw = document.getElementById("customText").value.trim();
-  if (!raw) return;
-  const words = raw.split(/\s+/);
-  document.getElementById("customWords").innerHTML = words.map((w, wi) => `<span class="w-tok" id="cw-${wi}">${w}</span>`).join(" ");
-  const q = words.map((word, wi) => ({ type: "custom", wi, word, speaker: "auto" }));
-  startQueue(q, "kaelen");
-};
-
-// Spacebar True Pause / Resume / Start Shortcut
-document.addEventListener("keydown", e => {
-  if (e.code === "Space" && document.activeElement.tagName !== "TEXTAREA" && document.activeElement.tagName !== "INPUT") {
-    e.preventDefault();
-    if (playbackState === "playing") {
-      pausePlayback();
-    } else if (playbackState === "paused") {
-      resumePlayback();
-    } else {
-      startQueue(buildQueue([0,1,2,3,4,5,6,7], lastMode || "kaelen"), lastMode || "kaelen");
-    }
-  }
-});
-
-// Fast .WAV Export with Evolving Chord Progression & Harp Arpeggios
-function renderWav(text, filename) {
-  statusText.textContent = `Encoding ${filename}...`;
-  const sr = 22050;
-  const hz = parseFloat(document.getElementById("pitchSlider").value);
-  const words = text.trim().split(/\s+/);
-  const dur = Math.max(2.5, words.length * 0.4 + 1.8);
-  const totalSamples = Math.floor(sr * dur);
-  const pcm = new Float32Array(totalSamples);
-
-  const chords = [
-    [146.83, 220.00, 277.18, 329.63],
-    [110.00, 164.81, 220.00, 277.18],
-    [123.47, 185.00, 220.00, 293.66],
-    [98.00,  146.83, 220.00, 329.63]
-  ];
-  const arpNotes = [293.66, 369.99, 440.00, 554.37, 659.25, 440.00];
-
-  for (let i = 0; i < totalSamples; i++) {
-    const t = i / sr;
-    const env = Math.min(1, t / 0.5) * Math.min(1, (dur - t) / 1.4);
-    const bar = Math.floor(t / 3.2) % chords.length;
-    const pad = chords[bar];
-    let s = 0;
-    for (let p = 0; p < pad.length; p++) {
-      s += Math.sin(2 * Math.PI * pad[p] * t) * 0.045;
-    }
-    // Plucked harp arpeggio pulse every 0.55s
-    const beatPos = t % 0.55;
-    const noteIdx = Math.floor(t / 0.55) % arpNotes.length;
-    const pluckEnv = Math.exp(-beatPos * 4.5);
-    s += Math.sin(2 * Math.PI * arpNotes[noteIdx] * t) * pluckEnv * 0.07;
-
-    pcm[i] = s * env;
-  }
-
-  let pos = Math.floor(sr * 0.25);
-  words.forEach(() => {
-    const wLen = Math.floor(sr * 0.32);
-    for (let i = 0; i < wLen && pos + i < totalSamples; i++) {
-      const t = i / sr;
-      const env = Math.sin((i / wLen) * Math.PI);
-      pcm[pos + i] += (Math.sin(2 * Math.PI * hz * t) + 0.45 * Math.sin(4 * Math.PI * hz * t)) * env * 0.21;
-    }
-    pos += Math.floor(sr * 0.38);
-  });
-
-  const buf = new ArrayBuffer(44 + totalSamples * 2);
-  const view = new DataView(buffer = buf);
-  const ws = (o, str) => { for (let i = 0; i < str.length; i++) view.setUint8(o + i, str.charCodeAt(i)); };
-  ws(0, "RIFF");
-  view.setUint32(4, 36 + totalSamples * 2, true);
-  ws(8, "WAVE");
-  ws(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sr, true);
-  view.setUint32(28, sr * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  ws(36, "data");
-  view.setUint32(40, totalSamples * 2, true);
-  for (let i = 0; i < totalSamples; i++) {
-    const v = Math.max(-1, Math.min(1, pcm[i]));
-    view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
-  }
-  const url = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
+  const a = document.createElement('a');
+  a.href = currentWavUrl;
+  a.download = currentFilename;
+  document.body.appendChild(a);
   a.click();
-  statusText.textContent = `Downloaded ${filename}`;
+  document.body.removeChild(a);
 }
 
-document.getElementById("btnExportWav").onclick = () => {
-  renderWav(CHAPTERS.map(c => c.kaelen).join(" "), "Pali-Lumi_de_Nava-Mar_v19.wav");
-};
-document.getElementById("btnCustomWav").onclick = () => {
-  renderWav(document.getElementById("customText").value.trim() || "Kal-mi, lun-tor.", "Kaelen_Custom_v19.wav");
-};
+// Sync pulsing word highlights + visualizer
+const playerEl = document.getElementById('audioPlayer');
+let lastHighlighted = null;
+
+playerEl.addEventListener('timeupdate', () => {
+  const t = playerEl.currentTime;
+  let found = null;
+  for (let i = 0; i < wordTimings.length; i++) {
+    const w = wordTimings[i];
+    if (t >= w.start && t <= w.start + w.dur + 0.08) {
+      found = w;
+      break;
+    }
+  }
+  if (lastHighlighted && (!found || lastHighlighted.id !== found.wordId)) {
+    lastHighlighted.classList.remove('active-word');
+    lastHighlighted = null;
+  }
+  if (found) {
+    const el = document.getElementById(found.wordId);
+    if (el && el !== lastHighlighted) {
+      el.classList.add('active-word');
+      lastHighlighted = el;
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    document.querySelectorAll('.chapter-card').forEach((c, idx) => {
+      c.classList.toggle('active-chapter', idx === found.chIdx);
+    });
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    togglePause();
+  } else if (e.code === 'ArrowRight') {
+    activeChapterIdx = (activeChapterIdx + 1) % CHAPTERS.length;
+    startRender('kaelen', activeChapterIdx);
+  } else if (e.code === 'ArrowLeft') {
+    activeChapterIdx = (activeChapterIdx - 1 + CHAPTERS.length) % CHAPTERS.length;
+    startRender('kaelen', activeChapterIdx);
+  }
+});
+
+// Floating starlight particles + harmonic visualizer loop
+const starCanvas = document.getElementById('starCanvas');
+const sCtx = starCanvas.getContext('2d');
+const vizCanvas = document.getElementById('vizCanvas');
+const vCtx = vizCanvas.getContext('2d');
+
+const stars = Array.from({ length: 55 }, () => ({
+  x: Math.random() * 1600,
+  y: Math.random() * 1000,
+  r: 0.8 + Math.random() * 1.9,
+  vx: 0.12 + Math.random() * 0.25,
+  vy: -0.06 + Math.random() * 0.12,
+  a: 0.25 + Math.random() * 0.65
+}));
+
+function animateAll(now) {
+  if (starCanvas.width !== window.innerWidth || starCanvas.height !== window.innerHeight) {
+    starCanvas.width = window.innerWidth;
+    starCanvas.height = window.innerHeight;
+  }
+  sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+  stars.forEach(st => {
+    st.x = (st.x + st.vx) % starCanvas.width;
+    st.y = (st.y + st.vy + starCanvas.height) % starCanvas.height;
+    sCtx.beginPath();
+    sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+    sCtx.fillStyle = `rgba(255, 224, 150, ${st.a})`;
+    sCtx.fill();
+  });
+
+  vCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+  const playing = !playerEl.paused && !playerEl.ended;
+  const bars = 48;
+  const bw = vizCanvas.width / bars;
+  for (let i = 0; i < bars; i++) {
+    const wave = playing
+      ? (0.22 + 0.72 * Math.abs(Math.sin(now * 0.004 + i * 0.35) * Math.cos(now * 0.0025 - i * 0.2)))
+      : 0.1;
+    const h = wave * (vizCanvas.height - 8);
+    vCtx.fillStyle = i % 2 === 0 ? 'rgba(255, 212, 121, 0.75)' : 'rgba(125, 211, 252, 0.7)';
+    vCtx.fillRect(i * bw + 2, (vizCanvas.height - h) / 2, bw - 4, h);
+  }
+  requestAnimationFrame(animateAll);
+}
+
+buildUI();
+requestAnimationFrame(animateAll);
 </script>
 </body>
 </html>
